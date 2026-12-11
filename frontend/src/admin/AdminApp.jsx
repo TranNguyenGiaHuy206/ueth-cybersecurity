@@ -79,7 +79,6 @@ const emptyPartnerForm = {
   name: '',
   type: 'customer',
   logo_url: '',
-  sort_order: 1,
   is_active: true,
 };
 
@@ -239,7 +238,6 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
       name: partnerForm.name,
       type: partnerForm.type,
       logo_url: partnerForm.logo_url || null,
-      sort_order: Number(partnerForm.sort_order) || 0,
       is_active: Boolean(partnerForm.is_active),
     };
     if (partnerForm.id) {
@@ -852,17 +850,7 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
                     <option value="partner">Đối tác công nghệ</option>
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-semibold">
-                  Thứ tự hiển thị
-                  <input
-                    type="number"
-                    min="0"
-                    value={partnerForm.sort_order}
-                    onChange={(e) => setPartnerForm((p) => ({ ...p, sort_order: e.target.value }))}
-                    className="h-10 rounded-xl border border-uteh-border px-3 text-sm font-normal"
-                  />
-                </label>
-                <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold">
+                <label className="flex items-center gap-2 pb-1 text-sm font-semibold md:col-span-2">
                   <input
                     type="checkbox"
                     checked={Boolean(partnerForm.is_active)}

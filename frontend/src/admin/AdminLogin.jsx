@@ -3,8 +3,8 @@ import UtehLogo from '../components/common/UtehLogo';
 import { adminLogin } from '../services/adminService';
 
 export default function AdminLogin({ onSuccess, onBackHome }) {
-  const [email, setEmail] = useState('admin@uteh.vn');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -82,14 +82,13 @@ export default function AdminLogin({ onSuccess, onBackHome }) {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-[#2A2A2E] pt-4 text-xs text-zinc-400">
-          <span>Mặc định: admin@uteh.vn / Admin@123</span>
+        <div className="mt-6 flex items-center justify-center border-t border-[#2A2A2E] pt-4 text-xs text-zinc-400">
           <button
             type="button"
             onClick={onBackHome}
             className="font-semibold text-uteh-redLight hover:underline"
           >
-            ← Trang chủ
+            ← Quay lại trang chủ
           </button>
         </div>
       </div>

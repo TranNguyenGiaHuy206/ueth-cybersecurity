@@ -246,15 +246,6 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthenticated, la
                   ? 'Create Account'
                   : 'Tạo tài khoản'}
           </button>
-
-          {mode === 'login' && (
-            <div className="mt-1 rounded-xl border border-[#2A2A2E] bg-uteh-darkCard px-3.5 py-2.5 text-[11px] text-zinc-400">
-              <div className="font-semibold text-zinc-300">
-                {isEn ? 'Demo customer account:' : 'Tài khoản khách hàng mẫu:'}
-              </div>
-              <div>khachhang@uteh.vn / Customer@123</div>
-            </div>
-          )}
         </form>
       </div>
     </div>

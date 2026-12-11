@@ -22,11 +22,18 @@ class AdminPartnerController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'type' => ['required', 'in:customer,partner'],
             'logo_url' => ['nullable', 'string', 'max:255'],
-            'sort_order' => ['integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
 
-        $partner = Partner::create($validated);
+        $nextOrder = ((int) Partner::query()->max('sort_order')) + 1;
+
+        $partner = Partner::create([
+            'name' => $validated['name'],
+            'type' => $validated['type'],
+            'logo_url' => $validated['logo_url'] ?? null,
+            'sort_order' => $nextOrder,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
 
         return response()->json([
             'message' => 'Đã thêm khách hàng / đối tác.',
@@ -40,7 +47,6 @@ class AdminPartnerController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'type' => ['required', 'in:customer,partner'],
             'logo_url' => ['nullable', 'string', 'max:255'],
-            'sort_order' => ['integer', 'min:0'],
             'is_active' => ['boolean'],
         ]);
 
@@ -55,6 +61,12 @@ class AdminPartnerController extends Controller
     public function destroy(Partner $partner): JsonResponse
     {
         $partner->delete();
+
+        // Re-sequence sort_order cleanly 1..N after deletion
+        $remaining = Partner::query()->orderBy('sort_order')->orderBy('id')->get();
+        foreach ($remaining as $index => $item) {
+            $item->update(['sort_order' => $index + 1]);
+        }
 
         return response()->json([
             'message' => 'Đã xóa khách hàng / đối tác.',
