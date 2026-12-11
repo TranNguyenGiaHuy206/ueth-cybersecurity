@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12090B"/>
+      <stop offset="55%" stop-color="#2A090D"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <radialGradient id="radar2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D71920" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#D71920" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg2)"/>
+  <!-- Digital GIS street / city grid -->
+  <g stroke="#FCA5A5" stroke-opacity="0.12" stroke-width="1.2" fill="none">
+    <path d="M30 90 L210 140 L390 110 L610 160"/>
+    <path d="M20 260 L190 220 L370 250 L620 210"/>
+    <path d="M120 30 L170 370 M320 20 L320 380 M490 35 L450 375"/>
+    <path d="M60 340 L260 280 L470 320 L590 270"/>
+  </g>
+  <!-- Radar rings -->
+  <circle cx="320" cy="200" r="155" fill="url(#radar2)"/>
+  <circle cx="320" cy="200" r="138" fill="none" stroke="#D71920" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="320" cy="200" r="95" fill="none" stroke="#F26A1B" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <circle cx="320" cy="200" r="52" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5"/>
+  <!-- Radar sweep wedge -->
+  <path d="M320 200 L320 62 A138 138 0 0 1 438 128 Z" fill="#D71920" fill-opacity="0.22"/>
+  <!-- Central Command Hub -->
+  <path d="M320 156 L358 178 L358 222 L320 244 L282 222 L282 178 Z" fill="#D71920" stroke="#FFFFFF" stroke-width="2.5"/>
+  <polygon points="320,176 326,192 343,192 329,202 334,218 320,208 306,218 311,202 297,192 314,192" fill="#FFFFFF"/>
+  <!-- Connected AI Camera / Patrol Nodes -->
+  <g stroke="#FF6B6D" stroke-width="1.6" stroke-opacity="0.65">
+    <line x1="320" y1="200" x2="148" y2="128"/>
+    <line x1="320" y1="200" x2="496" y2="112"/>
+    <line x1="320" y1="200" x2="165" y2="296"/>
+    <line x1="320" y1="200" x2="486" y2="288"/>
+  </g>
+  <g fill="#1A1A1D" stroke="#F26A1B" stroke-width="2">
+    <circle cx="148" cy="128" r="18"/>
+    <circle cx="496" cy="112" r="18"/>
+    <circle cx="165" cy="296" r="18"/>
+    <circle cx="486" cy="288" r="18"/>
+  </g>
+  <!-- Mini node icons -->
+  <circle cx="148" cy="128" r="6" fill="#FF6B6D"/>
+  <circle cx="496" cy="112" r="6" fill="#F7941D"/>
+  <circle cx="165" cy="296" r="6" fill="#FF6B6D"/>
+  <circle cx="486" cy="288" r="6" fill="#22C55E"/>
+</svg>

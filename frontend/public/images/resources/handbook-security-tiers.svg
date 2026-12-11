@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="100%" stop-color="#1E181A"/>
+    </linearGradient>
+    <linearGradient id="topTier" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D71920"/>
+      <stop offset="100%" stop-color="#F26A1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg3)"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1">
+    <path d="M0 100 H640 M0 200 H640 M0 300 H640 M160 0 V400 M320 0 V400 M480 0 V400"/>
+  </g>
+  <!-- 5 Isometric Tiered Security Planes -->
+  <polygon points="320,336 476,276 320,216 164,276" fill="#1D1D22" stroke="#3F3F46" stroke-width="1.5"/>
+  <polygon points="320,294 468,236 320,178 172,236" fill="#24242A" stroke="#52525B" stroke-width="1.5"/>
+  <polygon points="320,252 460,196 320,140 180,196" fill="#2F1A1D" stroke="#991B1B" stroke-width="1.6"/>
+  <polygon points="320,210 452,156 320,102 188,156" fill="#4A1216" stroke="#D71920" stroke-width="1.8"/>
+  <polygon points="320,168 444,116 320,64 196,116" fill="url(#topTier)" fill-opacity="0.88" stroke="#FED7AA" stroke-width="2"/>
+  <!-- Central Lock Icon on top tier -->
+  <g transform="translate(320,114)">
+    <rect x="-18" y="-4" width="36" height="28" rx="6" fill="#0B0B0D" stroke="#FFFFFF" stroke-width="2"/>
+    <path d="M-10 -4 V-12 A10 10 0 0 1 10 -12 V-4" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="10" r="3.5" fill="#F26A1B"/>
+  </g>
+  <!-- Tier level indicators on left -->
+  <g font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#A1A1AA">
+    <text x="86" y="120" fill="#FED7AA">TIER 5</text>
+    <text x="86" y="162" fill="#FCA5A5">TIER 4</text>
+    <text x="86" y="204">TIER 3</text>
+    <text x="86" y="246">TIER 2</text>
+    <text x="86" y="288">TIER 1</text>
+  </g>
+  <g stroke="#52525B" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="132" y1="116" x2="188" y2="116"/>
+    <line x1="132" y1="158" x2="182" y2="158"/>
+    <line x1="132" y1="200" x2="174" y2="200"/>
+    <line x1="132" y1="242" x2="166" y2="242"/>
+    <line x1="132" y1="284" x2="158" y2="284"/>
+  </g>
+</svg>

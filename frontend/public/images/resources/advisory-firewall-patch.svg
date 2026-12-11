@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E0709"/>
+      <stop offset="50%" stop-color="#0B0B0D"/>
+      <stop offset="100%" stop-color="#141418"/>
+    </linearGradient>
+    <linearGradient id="wall7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF6B6D"/>
+      <stop offset="50%" stop-color="#D71920"/>
+      <stop offset="100%" stop-color="#F26A1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg7)"/>
+  <!-- Incoming attack vectors from left -->
+  <g stroke="#F26A1B" stroke-width="2.5" stroke-linecap="round">
+    <line x1="60" y1="115" x2="262" y2="165"/>
+    <line x1="40" y1="200" x2="260" y2="200"/>
+    <line x1="72" y1="285" x2="262" y2="235"/>
+  </g>
+  <g fill="#F26A1B">
+    <circle cx="262" cy="165" r="5"/>
+    <circle cx="260" cy="200" r="6"/>
+    <circle cx="262" cy="235" r="5"/>
+  </g>
+  <!-- Edge Firewall Vertical Barrier -->
+  <rect x="282" y="56" width="24" height="288" rx="12" fill="url(#wall7)" fill-opacity="0.9"/>
+  <rect x="274" y="48" width="40" height="304" rx="20" fill="none" stroke="#D71920" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="6 6"/>
+  <!-- Alert / Patch Shield on Firewall -->
+  <path d="M294 148 L342 168 V212 C342 242 321 264 294 276 C267 264 246 242 246 212 V168 Z" fill="#0B0B0D" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M294 182 V216" stroke="#D71920" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="294" cy="234" r="4" fill="#FFFFFF"/>
+  <!-- Protected Internal Servers on right -->
+  <g transform="translate(402,96)">
+    <rect width="164" height="54" rx="10" fill="#1A1A1F" stroke="#22C55E" stroke-opacity="0.6" stroke-width="1.8"/>
+    <circle cx="24" cy="27" r="5" fill="#22C55E"/>
+    <rect x="42" y="18" width="96" height="7" rx="3.5" fill="#D4D4D8"/>
+    <rect x="42" y="31" width="64" height="6" rx="3" fill="#52525B"/>
+  </g>
+  <g transform="translate(402,172)">
+    <rect width="164" height="54" rx="10" fill="#1A1A1F" stroke="#22C55E" stroke-opacity="0.6" stroke-width="1.8"/>
+    <circle cx="24" cy="27" r="5" fill="#22C55E"/>
+    <rect x="42" y="18" width="96" height="7" rx="3.5" fill="#D4D4D8"/>
+    <rect x="42" y="31" width="76" height="6" rx="3" fill="#52525B"/>
+  </g>
+  <g transform="translate(402,248)">
+    <rect width="164" height="54" rx="10" fill="#1A1A1F" stroke="#22C55E" stroke-opacity="0.6" stroke-width="1.8"/>
+    <circle cx="24" cy="27" r="5" fill="#22C55E"/>
+    <rect x="42" y="18" width="96" height="7" rx="3.5" fill="#D4D4D8"/>
+    <rect x="42" y="31" width="52" height="6" rx="3" fill="#52525B"/>
+  </g>
+  <g stroke="#22C55E" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="4 4">
+    <line x1="342" y1="190" x2="402" y2="123"/>
+    <line x1="342" y1="202" x2="402" y2="199"/>
+    <line x1="342" y1="214" x2="402" y2="275"/>
+  </g>
+</svg>

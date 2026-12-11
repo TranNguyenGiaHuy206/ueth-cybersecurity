@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="60%" stop-color="#1A1215"/>
+      <stop offset="100%" stop-color="#2B0B0E"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#D71920" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#D71920" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shield1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D71920"/>
+      <stop offset="100%" stop-color="#F26A1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg1)"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1">
+    <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640"/>
+    <path d="M80 0 V400 M160 0 V400 M240 0 V400 M320 0 V400 M400 0 V400 M480 0 V400 M560 0 V400"/>
+  </g>
+  <circle cx="320" cy="200" r="175" fill="url(#glow1)"/>
+  <!-- ECG Pulse line across background -->
+  <path d="M0 210 H145 L170 210 L185 165 L205 250 L225 140 L245 225 L260 210 H380 L395 210 L412 175 L428 242 L446 155 L464 218 L480 210 H640" fill="none" stroke="#FF6B6D" stroke-width="2.5" stroke-opacity="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Outer hexagonal frame -->
+  <path d="M320 52 L448 126 L448 274 L320 348 L192 274 L192 126 Z" fill="none" stroke="#D71920" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <!-- Shield emblem -->
+  <path d="M320 96 L402 128 V206 C402 258 366 296 320 314 C274 296 238 258 238 206 V128 Z" fill="#16161A" stroke="url(#shield1)" stroke-width="3.5"/>
+  <path d="M320 112 L386 138 V204 C386 246 356 278 320 294 C284 278 254 246 254 204 V138 Z" fill="#D71920" fill-opacity="0.14"/>
+  <!-- Medical Cross inside shield -->
+  <rect x="307" y="162" width="26" height="76" rx="5" fill="#FFFFFF"/>
+  <rect x="282" y="187" width="76" height="26" rx="5" fill="#FFFFFF"/>
+  <circle cx="320" cy="200" r="7" fill="#D71920"/>
+  <!-- Telemetry floating cards -->
+  <g transform="translate(56,64)">
+    <rect width="122" height="58" rx="10" fill="#1A1A1F" stroke="#3F3F46" stroke-width="1"/>
+    <circle cx="18" cy="20" r="4" fill="#D71920"/>
+    <rect x="30" y="16" width="66" height="7" rx="3.5" fill="#52525B"/>
+    <rect x="14" y="34" width="92" height="8" rx="4" fill="#27272A"/>
+    <rect x="14" y="34" width="68" height="8" rx="4" fill="#F26A1B"/>
+  </g>
+  <g transform="translate(462,276)">
+    <rect width="126" height="60" rx="10" fill="#1A1A1F" stroke="#3F3F46" stroke-width="1"/>
+    <circle cx="18" cy="20" r="4" fill="#22C55E"/>
+    <rect x="30" y="16" width="72" height="7" rx="3.5" fill="#52525B"/>
+    <rect x="14" y="35" width="98" height="8" rx="4" fill="#27272A"/>
+    <rect x="14" y="35" width="84" height="8" rx="4" fill="#D71920"/>
+  </g>
+  <!-- Orbital nodes -->
+  <circle cx="192" cy="126" r="6" fill="#F26A1B"/>
+  <circle cx="448" cy="126" r="6" fill="#D71920"/>
+  <circle cx="192" cy="274" r="6" fill="#D71920"/>
+  <circle cx="448" cy="274" r="6" fill="#FF6B6D"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B0B0D"/>
+      <stop offset="100%" stop-color="#220D10"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg5)"/>
+  <!-- SOC Console Frame -->
+  <rect x="52" y="48" width="536" height="304" rx="18" fill="#151519" stroke="#2E2E35" stroke-width="2"/>
+  <!-- Top console bar -->
+  <circle cx="80" cy="74" r="5" fill="#D71920"/>
+  <circle cx="98" cy="74" r="5" fill="#F26A1B"/>
+  <circle cx="116" cy="74" r="5" fill="#22C55E"/>
+  <rect x="462" y="64" width="98" height="20" rx="10" fill="#D71920"/>
+  <text x="511" y="78" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#FFFFFF" text-anchor="middle">SOC · 24/7</text>
+  <line x1="52" y1="98" x2="588" y2="98" stroke="#26262C" stroke-width="1.5"/>
+  <!-- Left Panel: Threat Radar -->
+  <rect x="76" y="118" width="224" height="210" rx="12" fill="#0E0E11" stroke="#27272A"/>
+  <circle cx="188" cy="223" r="76" fill="none" stroke="#D71920" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="188" cy="223" r="48" fill="none" stroke="#FF6B6D" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="188" cy="223" r="20" fill="#D71920" fill-opacity="0.25" stroke="#D71920" stroke-width="2"/>
+  <path d="M188 223 L188 147 A76 76 0 0 1 258 196 Z" fill="#D71920" fill-opacity="0.24"/>
+  <circle cx="222" cy="186" r="5" fill="#F26A1B"/>
+  <circle cx="148" cy="252" r="4.5" fill="#22C55E"/>
+  <!-- Right Panel: SIEM Metrics & Live Bars -->
+  <rect x="318" y="118" width="246" height="96" rx="12" fill="#0E0E11" stroke="#27272A"/>
+  <rect x="336" y="138" width="70" height="8" rx="4" fill="#52525B"/>
+  <g fill="#D71920">
+    <rect x="336" y="176" width="16" height="22" rx="3"/>
+    <rect x="362" y="162" width="16" height="36" rx="3" fill="#F26A1B"/>
+    <rect x="388" y="170" width="16" height="28" rx="3"/>
+    <rect x="414" y="150" width="16" height="48" rx="3"/>
+    <rect x="440" y="166" width="16" height="32" rx="3" fill="#FF6B6D"/>
+    <rect x="466" y="158" width="16" height="40" rx="3"/>
+    <rect x="492" y="174" width="16" height="24" rx="3" fill="#22C55E"/>
+    <rect x="518" y="164" width="16" height="34" rx="3"/>
+  </g>
+  <rect x="318" y="228" width="246" height="100" rx="12" fill="#0E0E11" stroke="#27272A"/>
+  <circle cx="352" cy="278" r="22" fill="#D71920"/>
+  <polygon points="347,269 347,287 362,278" fill="#FFFFFF"/>
+  <rect x="388" y="262" width="146" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="388" y="282" width="108" height="8" rx="4" fill="#71717A"/>
+</svg>
