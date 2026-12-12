@@ -83,7 +83,7 @@ export default function App() {
     return (
       <AdminApp
         onBackHome={() => navigateTo('/')}
-        onAdminAuthenticated={(user) => setCurrentUser(user)}
+        onAdminAuthenticated={setCurrentUser}
         onAdminLogout={() => setCurrentUser(null)}
       />
     );

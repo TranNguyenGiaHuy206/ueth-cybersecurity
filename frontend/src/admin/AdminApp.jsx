@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import UtehLogo from '../components/common/UtehLogo';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import AdminLogin from './AdminLogin';
@@ -107,6 +107,8 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const [savingSettings, setSavingSettings] = useState(false);
   const [confirmState, setConfirmState] = useState(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const onAuthRef = useRef(onAdminAuthenticated);
+  onAuthRef.current = onAdminAuthenticated;
 
   const showToast = (msg) => {
     setToast(msg);
@@ -122,11 +124,11 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     adminMe()
       .then((res) => {
         setUser(res.user);
-        onAdminAuthenticated?.(res.user);
+        onAuthRef.current?.(res.user);
       })
       .catch(() => setUser(null))
       .finally(() => setCheckingAuth(false));
-  }, [onAdminAuthenticated]);
+  }, []);
 
   const loadOverview = useCallback(async () => {
     const res = await getAdminStats();
@@ -157,14 +159,16 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     setSettings(res.data || {});
   }, []);
 
+  const userId = user?.id;
+
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     if (activeTab === 'overview') loadOverview();
     if (activeTab === 'poc') loadPoc();
     if (activeTab === 'resources') loadResources();
     if (activeTab === 'partners') loadPartners();
     if (activeTab === 'settings') loadSettings();
-  }, [user, activeTab, loadOverview, loadPoc, loadResources, loadPartners, loadSettings]);
+  }, [userId, activeTab, loadOverview, loadPoc, loadResources, loadPartners, loadSettings]);
 
   const handleLogout = async () => {
     await adminLogout();
