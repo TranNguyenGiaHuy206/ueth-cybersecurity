@@ -35,7 +35,7 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname.startsWith('/admin')
   );
-  const { data } = useLandingData();
+  const { data, refetch: refetchLanding } = useLandingData();
   const { lang, setLang, t } = useLanguage();
   const [searchOpen, setSearchOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -74,10 +74,13 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!isAdminRoute && t?.pageTitle) {
-      document.title = t.pageTitle;
+    if (!isAdminRoute) {
+      refetchLanding();
+      if (t?.pageTitle) {
+        document.title = t.pageTitle;
+      }
     }
-  }, [isAdminRoute, t]);
+  }, [isAdminRoute, refetchLanding, t]);
 
   if (isAdminRoute) {
     return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getLandingData } from '../services/landingService';
 
 const fallbackData = {
@@ -71,7 +71,7 @@ export function useLandingData() {
   const [loading, setLoading] = useState(true);
   const [usingFallback, setUsingFallback] = useState(false);
 
-  useEffect(() => {
+  const refetch = useCallback(() => {
     let active = true;
     getLandingData()
       .then((res) => {
@@ -94,5 +94,9 @@ export function useLandingData() {
     };
   }, []);
 
-  return { data, loading, usingFallback };
+  useEffect(() => {
+    return refetch();
+  }, [refetch]);
+
+  return { data, loading, usingFallback, refetch };
 }
