@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import UtehLogo from '../components/common/UtehLogo';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import AdminLogin from './AdminLogin';
 import {
   adminLogout,
@@ -104,6 +105,8 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
 
   const [settings, setSettings] = useState({});
   const [savingSettings, setSavingSettings] = useState(false);
+  const [confirmState, setConfirmState] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -174,11 +177,17 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
     if (stats) loadOverview();
   };
 
-  const handleDeletePoc = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn xóa đơn đăng ký PoC này?')) return;
-    await deletePocRequest(id);
-    showToast('Đã xóa đơn PoC.');
-    loadPoc();
+  const handleDeletePoc = (item) => {
+    setConfirmState({
+      title: 'Xác nhận xóa đơn đăng ký PoC',
+      message: 'Đơn đăng ký tư vấn này sẽ bị xóa khỏi hệ thống và không thể khôi phục.',
+      itemLabel: `${item.full_name} (${item.email})`,
+      onConfirm: async () => {
+        await deletePocRequest(item.id);
+        showToast('Đã xóa đơn PoC.');
+        await loadPoc();
+      },
+    });
   };
 
   const handleSaveResource = async (e) => {
@@ -204,11 +213,17 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
     loadResources();
   };
 
-  const handleDeleteResource = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn xóa tài nguyên này?')) return;
-    await deleteAdminResource(id);
-    showToast('Đã xóa tài nguyên.');
-    loadResources();
+  const handleDeleteResource = (item) => {
+    setConfirmState({
+      title: 'Xác nhận xóa tài nguyên',
+      message: 'Bài viết / tài liệu này sẽ bị gỡ khỏi trang chủ và không thể khôi phục.',
+      itemLabel: item.title_vi,
+      onConfirm: async () => {
+        await deleteAdminResource(item.id);
+        showToast('Đã xóa tài nguyên.');
+        await loadResources();
+      },
+    });
   };
 
   const handleCoverFileChange = async (e) => {
@@ -252,11 +267,28 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
     loadPartners();
   };
 
-  const handleDeletePartner = async (id) => {
-    if (!window.confirm('Bạn có chắc muốn xóa đối tác này?')) return;
-    await deleteAdminPartner(id);
-    showToast('Đã xóa đối tác.');
-    loadPartners();
+  const handleDeletePartner = (item) => {
+    setConfirmState({
+      title: 'Xác nhận xóa khách hàng / đối tác',
+      message: 'Đơn vị này sẽ bị xóa khỏi danh sách và các mục còn lại sẽ tự động đánh lại thứ tự.',
+      itemLabel: item.name,
+      onConfirm: async () => {
+        await deleteAdminPartner(item.id);
+        showToast('Đã xóa đối tác.');
+        await loadPartners();
+      },
+    });
+  };
+
+  const executeConfirm = async () => {
+    if (!confirmState?.onConfirm) return;
+    setConfirmLoading(true);
+    try {
+      await confirmState.onConfirm();
+      setConfirmState(null);
+    } finally {
+      setConfirmLoading(false);
+    }
   };
 
   const handleSaveSettings = async (e) => {
@@ -529,7 +561,7 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => handleDeletePoc(item.id)}
+                          onClick={() => handleDeletePoc(item)}
                           className="text-xs font-bold text-uteh-red hover:underline"
                         >
                           Xóa
@@ -790,7 +822,7 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteResource(r.id)}
+                          onClick={() => handleDeleteResource(r)}
                           className="text-xs font-bold text-uteh-red hover:underline"
                         >
                           Xóa
@@ -910,7 +942,7 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeletePartner(p.id)}
+                          onClick={() => handleDeletePartner(p)}
                           className="text-xs font-bold text-uteh-red hover:underline"
                         >
                           Xóa
@@ -960,6 +992,16 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
           </div>
         )}
       </main>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmState)}
+        title={confirmState?.title}
+        message={confirmState?.message}
+        itemLabel={confirmState?.itemLabel}
+        loading={confirmLoading}
+        onConfirm={executeConfirm}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   );
 }

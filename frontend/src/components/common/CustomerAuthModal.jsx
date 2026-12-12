@@ -9,12 +9,32 @@ const emptyForm = {
   password_confirmation: '',
 };
 
+function EyeIcon({ visible }) {
+  if (visible) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+        <line x1="1" y1="1" x2="23" y2="23" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 export default function CustomerAuthModal({ isOpen, onClose, onAuthenticated, lang }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const isEn = lang === 'en';
 
@@ -23,6 +43,8 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthenticated, la
       setForm(emptyForm);
       setErrors({});
       setGeneralError('');
+      setShowPassword(false);
+      setShowConfirmPassword(false);
       setMode('login');
       return;
     }
@@ -194,15 +216,33 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthenticated, la
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-zinc-300">
             {isEn ? 'Password' : 'Mật khẩu'}
-            <input
-              id="auth-password"
-              name="password"
-              type="password"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              value={form.password}
-              onChange={handleChange}
-              className="h-10 rounded-xl border border-[#3F3F46] bg-uteh-darkCard px-3 text-sm text-white outline-none focus:border-uteh-red"
-            />
+            <div className="relative">
+              <input
+                id="auth-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                value={form.password}
+                onChange={handleChange}
+                className="h-10 w-full rounded-xl border border-[#3F3F46] bg-uteh-darkCard pl-3 pr-10 text-sm text-white outline-none focus:border-uteh-red"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword
+                    ? isEn
+                      ? 'Hide password'
+                      : 'Ẩn mật khẩu'
+                    : isEn
+                      ? 'Show password'
+                      : 'Hiện mật khẩu'
+                }
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 transition hover:text-white"
+              >
+                <EyeIcon visible={showPassword} />
+              </button>
+            </div>
             {errors.password && (
               <span className="text-xs text-uteh-redLight">{errors.password[0]}</span>
             )}
@@ -211,15 +251,33 @@ export default function CustomerAuthModal({ isOpen, onClose, onAuthenticated, la
           {mode === 'register' && (
             <label className="flex flex-col gap-1 text-xs font-semibold text-zinc-300">
               {isEn ? 'Confirm password' : 'Xác nhận mật khẩu'}
-              <input
-                id="auth-password-confirm"
-                name="password_confirmation"
-                type="password"
-                autoComplete="new-password"
-                value={form.password_confirmation}
-                onChange={handleChange}
-                className="h-10 rounded-xl border border-[#3F3F46] bg-uteh-darkCard px-3 text-sm text-white outline-none focus:border-uteh-red"
-              />
+              <div className="relative">
+                <input
+                  id="auth-password-confirm"
+                  name="password_confirmation"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={form.password_confirmation}
+                  onChange={handleChange}
+                  className="h-10 w-full rounded-xl border border-[#3F3F46] bg-uteh-darkCard pl-3 pr-10 text-sm text-white outline-none focus:border-uteh-red"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={
+                    showConfirmPassword
+                      ? isEn
+                        ? 'Hide confirm password'
+                        : 'Ẩn xác nhận mật khẩu'
+                      : isEn
+                        ? 'Show confirm password'
+                        : 'Hiện xác nhận mật khẩu'
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 transition hover:text-white"
+                >
+                  <EyeIcon visible={showConfirmPassword} />
+                </button>
+              </div>
             </label>
           )}
 
