@@ -149,7 +149,7 @@ export default function HeaderNav({
         {
           label: t.testimonials.title,
           desc: isEn ? 'Verified feedback from public & healthcare leaders' : 'Đánh giá thực tế từ lãnh đạo đơn vị triển khai',
-          href: '#ve-chung-toi',
+          href: '#khach-hang',
         },
         {
           label: t.footer.contact,

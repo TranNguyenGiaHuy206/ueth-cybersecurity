@@ -1,6 +1,6 @@
 export default function TestimonialsSection({ items, lang, t }) {
   return (
-    <section className="bg-white px-6 py-24">
+    <section id="khach-hang" className="scroll-mt-20 bg-white px-6 py-24">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
         <h2 className="m-0 text-3xl font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[42px]">
           {t.testimonials.title}
