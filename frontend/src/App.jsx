@@ -10,6 +10,7 @@ import VideoModal from './components/common/VideoModal';
 import CustomerAuthModal from './components/common/CustomerAuthModal';
 import CustomerPortalModal from './components/common/CustomerPortalModal';
 import IncidentResponseModal from './components/common/IncidentResponseModal';
+import LegalModal from './components/common/LegalModal';
 import BackToTopButton from './components/common/BackToTopButton';
 import {
   getCurrentCustomer,
@@ -45,6 +46,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
   const [incidentOpen, setIncidentOpen] = useState(false);
+  const [legalDoc, setLegalDoc] = useState(null);
 
   useEffect(() => {
     if (!getCustomerToken()) return;
@@ -162,7 +164,13 @@ export default function App() {
         <NextStepBand t={t} />
       </main>
 
-      <Footer settings={data.settings} lang={lang} t={t} />
+      <Footer
+        settings={data.settings}
+        lang={lang}
+        t={t}
+        onOpenLegal={setLegalDoc}
+        onOpenIncident={() => setIncidentOpen(true)}
+      />
 
       <SearchModal
         isOpen={searchOpen}
@@ -223,6 +231,12 @@ export default function App() {
         onClose={() => setIncidentOpen(false)}
         onRequestUrgent={() => scrollToDemo('cyber')}
         settings={data.settings}
+        lang={lang}
+      />
+
+      <LegalModal
+        docKey={legalDoc}
+        onClose={() => setLegalDoc(null)}
         lang={lang}
       />
 

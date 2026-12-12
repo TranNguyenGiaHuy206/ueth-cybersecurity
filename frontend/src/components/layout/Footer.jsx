@@ -1,6 +1,6 @@
 import UtehLogo from '../common/UtehLogo';
 
-export default function Footer({ settings, lang, t }) {
+export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident }) {
   return (
     <footer id="ve-chung-toi" className="bg-uteh-dark px-6 pb-8 pt-[72px] text-zinc-300">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
@@ -63,9 +63,13 @@ export default function Footer({ settings, lang, t }) {
             <a href="#tai-nguyen" className="text-zinc-300 hover:text-white">
               {t.footer.webinarsEvents}
             </a>
-            <a href="#tai-nguyen" className="text-zinc-300 hover:text-white">
+            <button
+              type="button"
+              onClick={onOpenIncident}
+              className="text-left text-zinc-300 hover:text-white"
+            >
               {t.footer.vulnReport}
-            </a>
+            </button>
           </div>
 
           <div className="flex flex-col gap-2.5 text-sm">
@@ -81,15 +85,27 @@ export default function Footer({ settings, lang, t }) {
         <div className="flex flex-wrap justify-between gap-4 border-t border-[#2A2A2E] pt-6 text-[13px]">
           <span>{t.footer.copyright}</span>
           <div className="flex flex-wrap gap-5">
-            <a href="#" className="text-zinc-300 hover:text-white">
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="text-zinc-300 hover:text-white"
+            >
               {t.footer.privacy}
-            </a>
-            <a href="#" className="text-zinc-300 hover:text-white">
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="text-zinc-300 hover:text-white"
+            >
               {t.footer.terms}
-            </a>
-            <a href="#" className="text-zinc-300 hover:text-white">
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('compliance')}
+              className="text-zinc-300 hover:text-white"
+            >
               {t.footer.compliance}
-            </a>
+            </button>
           </div>
         </div>
       </div>
