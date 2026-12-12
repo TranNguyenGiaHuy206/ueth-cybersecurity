@@ -53,7 +53,7 @@ export default function App() {
     getCurrentCustomer()
       .then((res) => setCurrentUser(res.user))
       .catch(() => setCurrentUser(null));
-  }, []);
+  }, [isAdminRoute]);
 
   const handleCustomerLogout = async () => {
     await logoutCustomer();
@@ -83,6 +83,7 @@ export default function App() {
     return (
       <AdminApp
         onBackHome={() => navigateTo('/')}
+        onAdminAuthenticated={(user) => setCurrentUser(user)}
         onAdminLogout={() => setCurrentUser(null)}
       />
     );

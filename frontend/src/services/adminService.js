@@ -22,6 +22,7 @@ function authConfig() {
 export async function adminLogin(email, password) {
   const { data } = await apiClient.post('/admin/login', { email, password });
   setStoredToken(data.token);
+  localStorage.setItem('uteh_customer_token', data.token);
   return data;
 }
 

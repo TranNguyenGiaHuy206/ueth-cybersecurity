@@ -83,7 +83,7 @@ const emptyPartnerForm = {
   is_active: true,
 };
 
-export default function AdminApp({ onBackHome, onAdminLogout }) {
+export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogout }) {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
@@ -120,10 +120,13 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
       return;
     }
     adminMe()
-      .then((res) => setUser(res.user))
+      .then((res) => {
+        setUser(res.user);
+        onAdminAuthenticated?.(res.user);
+      })
       .catch(() => setUser(null))
       .finally(() => setCheckingAuth(false));
-  }, []);
+  }, [onAdminAuthenticated]);
 
   const loadOverview = useCallback(async () => {
     const res = await getAdminStats();
@@ -311,7 +314,15 @@ export default function AdminApp({ onBackHome, onAdminLogout }) {
   }
 
   if (!user) {
-    return <AdminLogin onSuccess={setUser} onBackHome={onBackHome} />;
+    return (
+      <AdminLogin
+        onSuccess={(u) => {
+          setUser(u);
+          onAdminAuthenticated?.(u);
+        }}
+        onBackHome={onBackHome}
+      />
+    );
   }
 
   const navTabs = [
