@@ -46,7 +46,8 @@ export default function HeroSection({ settings, lang, t, onOpenVideo }) {
                 {t.hero.ctaConsult}
               </a>
               <a
-                href="#tai-nguyen"
+                href="/docs/UTEH-Ho-So-Nang-Luc-2026.pdf"
+                download="UTEH-Ho-So-Nang-Luc-2026.pdf"
                 className="rounded-full border border-white/30 bg-white/[0.04] px-6 py-3.5 text-[15px] font-bold text-white transition hover:border-white hover:bg-white/10"
               >
                 {t.hero.ctaProfile}

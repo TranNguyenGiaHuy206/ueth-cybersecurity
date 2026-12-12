@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+6 0 obj << /Length 3550 >> stream
+0.043 0.043 0.051 rg 0 715 595 127 re f
+0.843 0.098 0.125 rg 0 711 595 4 re f
+0.88 0.88 0.90 RG 0.8 w 48 84 m 547 84 l S
+BT /F2 20 Tf 1 1 1 rg 48 760 Td (UTEH - DIGITAL & CYBERSECURITY PLATFORM) Tj ET
+BT /F1 11 Tf 0.98 0.65 0.65 rg 48 738 Td (HO SO NANG LUC / CAPABILITY PROFILE 2026) Tj ET
+BT /F2 13 Tf 0.84 0.10 0.13 rg 48 682 Td (1. GIOI THIEU CHUNG / COMPANY OVERVIEW) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 662 Td (UTEH Digital Secure cung cap nen tang chuyen doi so va an ninh mang hop nhat cho) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 646 Td (Co quan Nha nuoc \(Cong an\), khoi Y te \(Benh vien\) va Doanh nghiep lon tai Viet Nam.) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 626 Td (- 120+ co quan, benh vien va doanh nghiep dang van hanh giai phap UTEH.) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 610 Td (- 99.99% do san sang ha tang | < 3 phut thoi gian phat hien su co \(MTTD\) | SOC 24/7/365.) Tj ET
+BT /F2 13 Tf 0.84 0.10 0.13 rg 48 572 Td (2. BA LINH VUC TRONG TAM / CORE SECTORS) Tj ET
+BT /F2 11 Tf 0.09 0.09 0.11 rg 48 552 Td ([A] CONG AN SO \(Digital Public Safety\):) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 536 Td (    - So hoa ho so nghiep vu, phan quyen chat che va luu vet truy cap day du.) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 521 Td (    - Trung tam chi huy thong minh tich hop ban do so GIS va camera AI thoi gian thuc.) Tj ET
+BT /F2 11 Tf 0.09 0.09 0.11 rg 48 498 Td ([B] Y TE SO \(Digital Healthcare\):) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 482 Td (    - Lien thong HIS, LIS, PACS va benh an dien tu \(EMR\) theo chuan HL7/FHIR.) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 467 Td (    - Giam sat ha tang benh vien tap trung \(NMS\) va bao ve du lieu benh nhan.) Tj ET
+BT /F2 11 Tf 0.09 0.09 0.11 rg 48 444 Td ([C] AN NINH MANG \(Cybersecurity\):) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 428 Td (    - Phong thu dau cuoi EPP/EDR/XDR tu dong co lap ransomware va ma doc.) Tj ET
+BT /F1 10 Tf 0.09 0.09 0.11 rg 48 413 Td (    - Chong that thoat du lieu \(DLP\), SOC/SIEM 24/7 va ho so ATTT cap do 1-5.) Tj ET
+BT /F2 13 Tf 0.84 0.10 0.13 rg 48 374 Td (3. KIEN TRUC GIAI PHAP 4 TANG / UNIFIED ARCHITECTURE) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 354 Td (Tang 1 - Nguoi dung: Can bo chien si | Y bac si | Nguoi dan | Doanh nghiep) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 338 Td (Tang 2 - Ung dung: Nghiep vu Cong an | HIS/EMR | Cong dich vu so | Bao cao BI) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 322 Td (Tang 3 - Du lieu & Ha tang: Kho du lieu | Truc tich hop LGSP | Cloud/On-premise | NMS) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 306 Td (Tang 4 - Bao mat xuyen suot: EDR/XDR | DLP | SOC/SIEM 24/7 | Zero Trust) Tj ET
+BT /F2 13 Tf 0.84 0.10 0.13 rg 48 266 Td (4. QUY TRINH TRIEN KHAI & POC / ENGAGEMENT MODEL) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 246 Td (Buoc 1: Khao sat hien trang & danh gia lo hong an toan thong tin.) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 230 Td (Buoc 2: Trien khai thu nghiem \(PoC\) truc tiep tren ha tang khach hang.) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 214 Td (Buoc 3: Tich hop he thong, chuyen giao cong nghe va giam sat SOC 24/7.) Tj ET
+BT /F2 13 Tf 0.84 0.10 0.13 rg 48 168 Td (5. THONG TIN LIEN HE / CONTACT INFORMATION) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 148 Td (Dia chi: Tang 12, Toa nha UTEH Tech Center, Quan Cau Giay, Ha Noi) Tj ET
+BT /F1 10.5 Tf 0.09 0.09 0.11 rg 48 132 Td (Hotline 24/7: 1900 636 888   |   Email: lienhe@uteh.vn   |   Web: uteh.vn) Tj ET
+BT /F1 9 Tf 0.45 0.45 0.50 rg 48 60 Td (\(c\) 2026 UTEH Digital Secure. All rights reserved.) Tj ET
+endstream endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+3997
+%%EOF
