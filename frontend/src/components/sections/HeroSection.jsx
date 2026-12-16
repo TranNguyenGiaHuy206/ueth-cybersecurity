@@ -145,14 +145,10 @@ export default function HeroSection({ settings, lang, t, onOpenVideo }) {
               {/* Interactive Video Stage */}
               <div className="relative flex aspect-[16/10] flex-col items-center justify-center gap-4 overflow-hidden bg-gradient-to-br from-[#1B090C] via-[#121216] to-[#0B0B0D] px-6">
                 <img
-                  src="/images/real/sector-cyber-soc.jpg"
+                  src="/images/resources/webinar-soc-247.svg"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55 transition duration-700"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/30"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 transition duration-700"
                 />
                 <div className="relative z-10 flex items-center justify-center">
                   <span
