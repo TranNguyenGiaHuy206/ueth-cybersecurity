@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminApp from './admin/AdminApp';
 import AnnouncementBar from './components/layout/AnnouncementBar';
 import HeaderNav from './components/layout/HeaderNav';
@@ -49,6 +49,20 @@ export default function App() {
   const [portalOpen, setPortalOpen] = useState(false);
   const [incidentOpen, setIncidentOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState(null);
+  const wasAdminRef = useRef(isAdminRoute);
+
+  useEffect(() => {
+    if (wasAdminRef.current && !isAdminRoute) {
+      refetchLanding();
+    }
+    wasAdminRef.current = isAdminRoute;
+  }, [isAdminRoute, refetchLanding]);
+
+  useEffect(() => {
+    if (!isAdminRoute && t?.pageTitle) {
+      document.title = t.pageTitle;
+    }
+  }, [isAdminRoute, t]);
 
   useEffect(() => {
     if (!getCustomerToken()) return;
@@ -74,15 +88,6 @@ export default function App() {
     window.history.pushState({}, '', path);
     setIsAdminRoute(path.startsWith('/admin'));
   };
-
-  useEffect(() => {
-    if (!isAdminRoute) {
-      refetchLanding();
-      if (t?.pageTitle) {
-        document.title = t.pageTitle;
-      }
-    }
-  }, [isAdminRoute, refetchLanding, t]);
 
   if (isAdminRoute) {
     return (

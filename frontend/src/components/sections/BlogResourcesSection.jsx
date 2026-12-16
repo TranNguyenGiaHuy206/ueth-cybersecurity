@@ -107,6 +107,8 @@ export default function BlogResourcesSection({ items, allFallbackItems = [], lan
                       <img
                         src={post.cover_image}
                         alt={title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : (
