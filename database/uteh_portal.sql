@@ -111,8 +111,8 @@ INSERT INTO `resources` (`category`, `title_vi`, `title_en`, `cover_image`, `fil
 ('report', 'Toàn cảnh an ninh mạng khối y tế Việt Nam 2026', 'Vietnam Healthcare Cybersecurity Landscape 2026', '/images/resources/report-healthcare-cyber.svg', '#tai-nguyen', 1, '2026-03-15'),
 ('whitepaper', 'Lộ trình chuyển đổi số cho lực lượng Công an cấp tỉnh', 'Digital Transformation Roadmap for Provincial Police', '/images/resources/whitepaper-police-digital.svg', '#tai-nguyen', 1, '2026-04-02'),
 ('handbook', 'Hướng dẫn xây dựng hồ sơ an toàn thông tin theo cấp độ', 'Guide to Building Tiered Information Security Profiles', '/images/resources/handbook-security-tiers.svg', '#tai-nguyen', 1, '2026-04-20'),
-('blog', 'Xu hướng chuyển đổi số và liên thông bệnh án điện tử (EMR) tại bệnh viện tuyến tỉnh', 'Digital Transformation and EMR Interoperability Trends in Provincial Hospitals', '/images/resources/blog-emr-hospital.svg', '#tai-nguyen', 0, '2026-05-10'),
-('webinar', 'Webinar: Phòng thủ chủ động và giám sát SOC 24/7 cho cơ quan nhà nước', 'Webinar: Proactive Defense & 24/7 SOC Monitoring for Government Agencies', '/images/resources/webinar-soc-247.svg', '#tai-nguyen', 0, '2026-05-18'),
+('blog', 'Xu hướng chuyển đổi số và liên thông bệnh án điện tử (EMR) tại bệnh viện tuyến tỉnh', 'Digital Transformation and EMR Interoperability Trends in Provincial Hospitals', '/images/real/sector-health-hospital.jpg', '#tai-nguyen', 0, '2026-05-10'),
+('webinar', 'Webinar: Phòng thủ chủ động và giám sát SOC 24/7 cho cơ quan nhà nước', 'Webinar: Proactive Defense & 24/7 SOC Monitoring for Government Agencies', '/images/real/sector-cyber-soc.jpg', '#tai-nguyen', 0, '2026-05-18'),
 ('case_study', 'Triển khai trung tâm giám sát hạ tầng tập trung cho hệ thống 12 bệnh viện', 'Deploying Centralized Infrastructure Monitoring for 12 Hospitals', '/images/resources/casestudy-hospital-nms.svg', '#tai-nguyen', 0, '2026-06-01'),
 ('advisory', 'Cảnh báo lỗ hổng nghiêm trọng trên thiết bị tường lửa biên và cách vá khẩn cấp', 'Critical Vulnerability Advisory on Edge Firewalls and Urgent Patching', '/images/resources/advisory-firewall-patch.svg', '#tai-nguyen', 0, '2026-06-12');
 

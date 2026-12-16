@@ -65,42 +65,37 @@ function SectorVisualPreview({ sectorId, lang }) {
     ];
 
     return (
-      <div className="flex aspect-[4/3] w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#FED7AA] bg-gradient-to-br from-[#FFF7ED] to-[#FFEDD5] p-6 shadow-md">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
-              {isEn ? 'SMART HOSPITAL · NMS' : 'BỆNH VIỆN THÔNG MINH · NMS'}
-            </span>
-            <h4 className="mt-0.5 text-lg font-extrabold text-uteh-dark">
-              {isEn ? 'Unified Healthcare Infrastructure' : 'Giám sát hạ tầng y tế tập trung'}
-            </h4>
+      <div className="flex aspect-[4/3] w-full flex-col overflow-hidden rounded-[20px] border border-[#FED7AA] bg-[#141418] shadow-lg">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#1B120C] px-4 py-2.5 text-xs text-white">
+          <div className="flex items-center gap-2 font-bold">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#F26A1B]" />
+            <span>{isEn ? 'SMART HOSPITAL · HIS / EMR / NMS' : 'BỆNH VIỆN THÔNG MINH · HIS / EMR / NMS'}</span>
           </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
-            ● 24/7 OK
+          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+            ● 99.99% OK
           </span>
         </div>
 
-        <div className="my-4 grid grid-cols-2 gap-3">
-          {systems.map((sys) => (
-            <div
-              key={sys.name}
-              className="rounded-xl border border-orange-200/80 bg-white p-3.5 shadow-sm"
-            >
-              <div className="flex items-center justify-between text-xs font-bold text-uteh-dark">
-                <span>{sys.name}</span>
-                <span className="text-emerald-600">{sys.status}</span>
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-orange-100">
-                <div className={`h-full rounded-full bg-[#F26A1B] ${sys.bar}`} />
-              </div>
-              <div className="mt-1.5 text-[11px] text-uteh-muted">
-                Latency: <strong>{sys.latency}</strong>
-              </div>
-            </div>
-          ))}
+        <div className="relative flex-1 overflow-hidden bg-zinc-900">
+          <img
+            src="/images/real/sector-health-hospital.jpg"
+            alt={isEn ? 'Doctors reviewing digital EMR in smart hospital' : 'Bác sĩ sử dụng bệnh án điện tử tại bệnh viện thông minh'}
+            className="h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="absolute inset-x-4 bottom-3 flex flex-wrap gap-2 text-[11px] font-semibold text-white">
+            {systems.map((sys) => (
+              <span
+                key={sys.name}
+                className="rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 backdrop-blur-sm"
+              >
+                {sys.name}: <strong className="text-emerald-400">{sys.status}</strong>
+              </span>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl bg-uteh-dark px-4 py-2.5 text-xs text-zinc-300">
+        <div className="flex items-center justify-between border-t border-white/10 bg-[#1B120C] px-4 py-2.5 text-xs text-zinc-300">
           <span>
             {isEn ? 'Monitored Medical Devices:' : 'Thiết bị y tế kết nối:'}{' '}
             <strong className="text-white">5,840</strong>
@@ -149,56 +144,52 @@ function SectorVisualPreview({ sectorId, lang }) {
   ];
 
   return (
-    <div className="flex aspect-[4/3] w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#2A2A2E] bg-uteh-dark p-6 text-white shadow-lg">
-      <div className="flex items-center justify-between border-b border-[#2A2A2E] pb-3">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-uteh-redLight">
-            UTEH SOC / SIEM · 24/7
-          </span>
-          <h4 className="mt-0.5 text-base font-extrabold">
-            {isEn ? 'Proactive Threat Defense Console' : 'Trung tâm Giám sát & Phòng thủ Chủ động'}
-          </h4>
+    <div className="flex aspect-[4/3] w-full flex-col overflow-hidden rounded-[20px] border border-[#2A2A2E] bg-uteh-dark text-white shadow-lg">
+      <div className="flex items-center justify-between border-b border-white/10 bg-[#141418] px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2 font-bold">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-uteh-red" />
+          <span>UTEH SOC / SIEM · 24/7</span>
         </div>
-        <span className="rounded-full bg-uteh-red px-2.5 py-1 text-[11px] font-bold text-white">
+        <span className="rounded-full bg-uteh-red px-2.5 py-0.5 text-[11px] font-bold text-white">
           LIVE
         </span>
       </div>
 
-      <div className="my-3 grid grid-cols-3 gap-2.5">
-        <div className="rounded-xl border border-[#2A2A2E] bg-uteh-darkCard p-3">
-          <div className="text-lg font-extrabold text-uteh-redLight">100%</div>
-          <div className="text-[11px] text-zinc-400">
-            {isEn ? 'Ransomware Blocked' : 'Chặn Ransomware'}
-          </div>
-        </div>
-        <div className="rounded-xl border border-[#2A2A2E] bg-uteh-darkCard p-3">
-          <div className="text-lg font-extrabold text-white">&lt; 3 min</div>
-          <div className="text-[11px] text-zinc-400">MTTD / MTTR</div>
-        </div>
-        <div className="rounded-xl border border-[#2A2A2E] bg-uteh-darkCard p-3">
-          <div className="text-lg font-extrabold text-emerald-400">Zero Trust</div>
-          <div className="text-[11px] text-zinc-400">
-            {isEn ? 'Policy Active' : 'Đang kích hoạt'}
-          </div>
+      <div className="relative flex-1 overflow-hidden bg-black">
+        <img
+          src="/images/real/sector-cyber-soc.jpg"
+          alt={isEn ? 'Cybersecurity analysts monitoring 24/7 SOC' : 'Kỹ sư an ninh mạng trực chiến SOC 24/7'}
+          className="h-full w-full object-cover"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
+        <div className="absolute inset-x-3 bottom-3 flex flex-col gap-1.5">
+          {events.slice(0, 2).map((ev) => (
+            <div
+              key={ev.time}
+              className="flex items-center justify-between gap-2 rounded-lg border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] backdrop-blur-sm"
+            >
+              <div className="min-w-0 truncate">
+                <span className="mr-2 font-mono text-zinc-400">{ev.time}</span>
+                <span className="mr-2 rounded bg-uteh-red/30 px-1.5 py-0.5 font-bold text-uteh-redLight">
+                  {ev.type}
+                </span>
+                <span className="text-zinc-100">{isEn ? ev.msgEn : ev.msgVi}</span>
+              </div>
+              <span className="shrink-0 font-bold text-emerald-400">{ev.status}</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        {events.map((ev) => (
-          <div
-            key={ev.time}
-            className="flex items-center justify-between gap-2 rounded-lg border border-[#2A2A2E] bg-[#141418] px-3 py-2 text-[11px]"
-          >
-            <div className="min-w-0 truncate">
-              <span className="mr-2 font-mono text-zinc-500">{ev.time}</span>
-              <span className="mr-2 rounded bg-uteh-red/20 px-1.5 py-0.5 font-bold text-uteh-redLight">
-                {ev.type}
-              </span>
-              <span className="text-zinc-200">{isEn ? ev.msgEn : ev.msgVi}</span>
-            </div>
-            <span className="shrink-0 font-bold text-emerald-400">{ev.status}</span>
-          </div>
-        ))}
+      <div className="flex items-center justify-between border-t border-white/10 bg-[#141418] px-4 py-2.5 text-[11px] text-zinc-300">
+        <span>
+          {isEn ? 'Ransomware Blocked:' : 'Chặn Ransomware:'}{' '}
+          <strong className="text-uteh-redLight">100%</strong>
+        </span>
+        <span>
+          MTTD: <strong className="text-white">&lt; 3 min</strong>
+        </span>
+        <span className="font-bold text-emerald-400">Zero Trust Active</span>
       </div>
     </div>
   );
