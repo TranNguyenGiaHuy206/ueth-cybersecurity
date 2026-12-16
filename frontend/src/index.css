@@ -110,10 +110,6 @@
   animation: marquee-scroll 34s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
 .animate-ambient {
   animation: ambient-float 9s ease-in-out infinite;
 }
