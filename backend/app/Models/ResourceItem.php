@@ -14,6 +14,8 @@ class ResourceItem extends Model
         'category',
         'title_vi',
         'title_en',
+        'content_vi',
+        'content_en',
         'cover_image',
         'file_url',
         'is_featured',

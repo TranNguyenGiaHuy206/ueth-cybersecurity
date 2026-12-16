@@ -44,6 +44,8 @@ CREATE TABLE `resources` (
   `category` ENUM('report', 'whitepaper', 'handbook', 'blog', 'webinar', 'case_study', 'advisory') NOT NULL,
   `title_vi` VARCHAR(255) NOT NULL,
   `title_en` VARCHAR(255) NULL,
+  `content_vi` TEXT NULL,
+  `content_en` TEXT NULL,
   `cover_image` VARCHAR(255) NULL,
   `file_url` VARCHAR(255) NULL,
   `is_featured` TINYINT(1) NOT NULL DEFAULT 0,

@@ -69,6 +69,8 @@ const emptyResourceForm = {
   category: 'blog',
   title_vi: '',
   title_en: '',
+  content_vi: '',
+  content_en: '',
   cover_image: '/images/resources/blog-emr-hospital.svg',
   file_url: '#tai-nguyen',
   is_featured: false,
@@ -203,6 +205,8 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
       category: resourceForm.category,
       title_vi: resourceForm.title_vi,
       title_en: resourceForm.title_en || null,
+      content_vi: resourceForm.content_vi || null,
+      content_en: resourceForm.content_en || null,
       cover_image: resourceForm.cover_image || null,
       file_url: resourceForm.file_url || null,
       is_featured: Boolean(resourceForm.is_featured),
@@ -664,6 +668,26 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                     value={resourceForm.title_en || ''}
                     onChange={(e) => setResourceForm((p) => ({ ...p, title_en: e.target.value }))}
                     className="h-10 rounded-xl border border-uteh-border px-3 text-sm font-normal"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold md:col-span-2">
+                  Nội dung bài viết / tài liệu (Tiếng Việt)
+                  <textarea
+                    rows={4}
+                    placeholder="Nhập nội dung chi tiết bài viết (mỗi dòng sẽ tự xuống hàng khi hiển thị)..."
+                    value={resourceForm.content_vi || ''}
+                    onChange={(e) => setResourceForm((p) => ({ ...p, content_vi: e.target.value }))}
+                    className="rounded-xl border border-uteh-border p-3 text-sm font-normal outline-none focus:border-uteh-red"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs font-semibold md:col-span-2">
+                  Nội dung bài viết / tài liệu (Tiếng Anh - tùy chọn)
+                  <textarea
+                    rows={3}
+                    placeholder="Optional English content..."
+                    value={resourceForm.content_en || ''}
+                    onChange={(e) => setResourceForm((p) => ({ ...p, content_en: e.target.value }))}
+                    className="rounded-xl border border-uteh-border p-3 text-sm font-normal outline-none focus:border-uteh-red"
                   />
                 </label>
                 <div className="flex flex-col gap-3 md:col-span-2">

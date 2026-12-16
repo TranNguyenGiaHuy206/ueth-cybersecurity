@@ -101,6 +101,9 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
 
   const isEn = lang === 'en';
   const title = isEn && resource.title_en ? resource.title_en : resource.title_vi;
+  const customContent = isEn
+    ? resource.content_en || resource.content_vi
+    : resource.content_vi;
   const catLabel = t.resources.categories[resource.category] || resource.category;
   const highlights =
     (categoryHighlights[resource.category] || categoryHighlights.report)[isEn ? 'en' : 'vi'];
@@ -153,16 +156,22 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
 
           <div className="mb-5">
             <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-uteh-red">
-              {isEn ? 'Key Highlights' : 'Nội dung chính trong tài liệu'}
+              {isEn ? 'Article / Document Content' : 'Nội dung bài viết / tài liệu'}
             </h4>
-            <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-700">
-              {highlights.map((point) => (
-                <li key={point} className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+            {customContent && customContent.trim() ? (
+              <div className="whitespace-pre-line text-sm leading-relaxed text-zinc-700">
+                {customContent}
+              </div>
+            ) : (
+              <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-700">
+                {highlights.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="rounded-xl border border-uteh-border bg-uteh-lightGray p-4 text-xs leading-relaxed text-uteh-muted">
