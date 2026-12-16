@@ -1,41 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sectorTabs } from '../../data/sectorTabsData';
 
-const commandLocations = [
-  {
-    id: 'hanoi',
-    labelVi: 'Hà Nội',
-    labelEn: 'Hanoi',
-    lat: 21.0285,
-    lng: 105.8542,
-    bbox: '105.78,20.98,105.92,21.08',
-    cameras: '2,418',
-    patrols: '36',
-  },
-  {
-    id: 'hcm',
-    labelVi: 'TP. HCM',
-    labelEn: 'Ho Chi Minh City',
-    lat: 10.7769,
-    lng: 106.7009,
-    bbox: '106.63,10.73,106.77,10.83',
-    cameras: '3,840',
-    patrols: '52',
-  },
-  {
-    id: 'dongnai',
-    labelVi: 'Đồng Nai',
-    labelEn: 'Dong Nai',
-    lat: 10.9574,
-    lng: 106.8426,
-    bbox: '106.77,10.91,106.91,11.01',
-    cameras: '1,290',
-    patrols: '24',
-  },
-];
-
 function SectorVisualPreview({ sectorId, lang }) {
-  const [locId, setLocId] = useState('hanoi');
   const [socTick, setSocTick] = useState(0);
   const isEn = lang === 'en';
 
@@ -48,61 +14,42 @@ function SectorVisualPreview({ sectorId, lang }) {
   }, [sectorId]);
 
   if (sectorId === 'police') {
-    const loc = commandLocations.find((l) => l.id === locId) || commandLocations[0];
-    const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${loc.bbox}&layer=mapnik&marker=${loc.lat}%2C${loc.lng}`;
-
     return (
-      <div className="flex aspect-[4/3] w-full flex-col overflow-hidden rounded-[20px] border border-[#2A2A2E] bg-uteh-dark shadow-lg">
+      <div className="flex aspect-[4/3] w-full flex-col overflow-hidden rounded-[20px] border border-[#FBCFCF] bg-[#140A0C] shadow-lg">
         {/* Top Command Center Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2A2E] bg-[#141418] px-4 py-2.5 text-xs text-white">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#1B0D10] px-4 py-2.5 text-xs text-white">
           <div className="flex items-center gap-2 font-bold">
             <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-uteh-red" />
             <span>
-              {isEn ? 'LIVE GIS COMMAND MAP' : 'BẢN ĐỒ CHỈ HUY GIS THỜI GIAN THỰC'}
+              {isEn ? 'SMART COMMAND & MONITORING CENTER' : 'TRUNG TÂM CHỈ HUY & GIÁM SÁT THÔNG MINH'}
             </span>
           </div>
-          <div className="flex gap-1.5">
-            {commandLocations.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setLocId(item.id)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                  item.id === locId
-                    ? 'bg-uteh-red text-white'
-                    : 'bg-[#26262A] text-zinc-300 hover:text-white'
-                }`}
-              >
-                {isEn ? item.labelEn : item.labelVi}
-              </button>
-            ))}
-          </div>
+          <span className="rounded-full bg-uteh-red/20 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">
+            AI · GIS
+          </span>
         </div>
 
-        {/* Real Interactive OpenStreetMap */}
-        <div className="relative flex-1 bg-zinc-900">
-          <iframe
-            key={loc.id}
-            title={`Bản đồ số chỉ huy - ${loc.labelVi}`}
-            src={mapUrl}
-            className="h-full w-full border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+        {/* Command Center Illustration */}
+        <div className="relative flex-1 overflow-hidden bg-[#12090B]">
+          <img
+            src="/images/resources/whitepaper-police-digital.svg"
+            alt={isEn ? 'Smart Command Center illustration' : 'Ảnh minh họa trung tâm chỉ huy'}
+            className="h-full w-full object-cover"
           />
         </div>
 
-        {/* Bottom Telemetry Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2A2E] bg-[#141418] px-4 py-2.5 text-[11px] text-zinc-300">
+        {/* Bottom Command Metrics Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#1B0D10] px-4 py-2.5 text-[11px] text-zinc-300">
           <span>
             {isEn ? 'AI Cameras:' : 'Camera AI:'}{' '}
-            <strong className="text-white">{loc.cameras}</strong>
+            <strong className="text-white">2,418</strong>
           </span>
           <span>
-            {isEn ? 'Active Units:' : 'Tổ công tác:'}{' '}
-            <strong className="text-white">{loc.patrols}</strong>
+            {isEn ? 'Digitized Cases:' : 'Hồ sơ số hóa:'}{' '}
+            <strong className="text-white">99.4%</strong>
           </span>
           <span className="font-semibold text-emerald-400">
-            ● {isEn ? 'GIS Sync: Real-time' : 'Đồng bộ GIS: Trực tuyến'}
+            ● {isEn ? 'Real-time Alerts Active' : 'Cảnh báo thời gian thực'}
           </span>
         </div>
       </div>
