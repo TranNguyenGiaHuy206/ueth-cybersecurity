@@ -141,3 +141,12 @@ INSERT INTO `site_settings` (`key`, `value`) VALUES
 ('hotline', '1900 636 888'),
 ('contact_email', 'lienhe@uteh.vn'),
 ('intro_video_url', 'builtin');
+
+-- 6 sample poc_requests (đủ 3 lĩnh vực & 3 trạng thái)
+INSERT INTO `poc_requests` (`full_name`, `organization`, `email`, `sector`, `consent_accepted`, `status`) VALUES
+('BS. Nguyễn Minh Tuấn', 'Bệnh viện Đa khoa Tỉnh Đồng Nai', 'khachhang@uteh.vn', 'health', 1, 'poc_scheduled'),
+('BS. Nguyễn Minh Tuấn', 'Bệnh viện Đa khoa Tỉnh Đồng Nai', 'khachhang@uteh.vn', 'cyber', 1, 'contacted'),
+('Thượng tá Phạm Quốc Hùng', 'Phòng Tham mưu - Công an TP. Cần Thơ', 'hung.pq@congan.gov.vn', 'police', 1, 'new'),
+('ThS. Lê Thị Hồng Nhung', 'Bệnh viện Sản Nhi Quảng Ninh', 'nhung.lth@bvsannhiqn.vn', 'health', 1, 'new'),
+('Ông Vũ Thành Đạt', 'Tổng Công ty Điện lực Miền Trung', 'dat.vt@cpc.vn', 'cyber', 1, 'contacted'),
+('Đại úy Đỗ Hoàng Long', 'Trung tâm Thông tin Chỉ huy - Công an Tỉnh Bình Dương', 'long.dh@conganbd.gov.vn', 'police', 1, 'poc_scheduled');

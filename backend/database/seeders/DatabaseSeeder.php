@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Partner;
+use App\Models\PocRequest;
 use App\Models\ResourceItem;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
@@ -169,7 +170,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        $customer = User::updateOrCreate(
             ['email' => 'khachhang@uteh.vn'],
             [
                 'name' => 'BS. Nguyễn Minh Tuấn',
@@ -178,5 +179,66 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('Customer@123'),
             ]
         );
+
+        $samplePocs = [
+            [
+                'user_id' => $customer->id,
+                'full_name' => 'BS. Nguyễn Minh Tuấn',
+                'organization' => 'Bệnh viện Đa khoa Tỉnh Đồng Nai',
+                'email' => 'khachhang@uteh.vn',
+                'sector' => 'health',
+                'consent_accepted' => true,
+                'status' => 'poc_scheduled',
+            ],
+            [
+                'user_id' => $customer->id,
+                'full_name' => 'BS. Nguyễn Minh Tuấn',
+                'organization' => 'Bệnh viện Đa khoa Tỉnh Đồng Nai',
+                'email' => 'khachhang@uteh.vn',
+                'sector' => 'cyber',
+                'consent_accepted' => true,
+                'status' => 'contacted',
+            ],
+            [
+                'user_id' => null,
+                'full_name' => 'Thượng tá Phạm Quốc Hùng',
+                'organization' => 'Phòng Tham mưu - Công an TP. Cần Thơ',
+                'email' => 'hung.pq@congan.gov.vn',
+                'sector' => 'police',
+                'consent_accepted' => true,
+                'status' => 'new',
+            ],
+            [
+                'user_id' => null,
+                'full_name' => 'ThS. Lê Thị Hồng Nhung',
+                'organization' => 'Bệnh viện Sản Nhi Quảng Ninh',
+                'email' => 'nhung.lth@bvsannhiqn.vn',
+                'sector' => 'health',
+                'consent_accepted' => true,
+                'status' => 'new',
+            ],
+            [
+                'user_id' => null,
+                'full_name' => 'Ông Vũ Thành Đạt',
+                'organization' => 'Tổng Công ty Điện lực Miền Trung',
+                'email' => 'dat.vt@cpc.vn',
+                'sector' => 'cyber',
+                'consent_accepted' => true,
+                'status' => 'contacted',
+            ],
+            [
+                'user_id' => null,
+                'full_name' => 'Đại úy Đỗ Hoàng Long',
+                'organization' => 'Trung tâm Thông tin Chỉ huy - Công an Tỉnh Bình Dương',
+                'email' => 'long.dh@conganbd.gov.vn',
+                'sector' => 'police',
+                'consent_accepted' => true,
+                'status' => 'poc_scheduled',
+            ],
+        ];
+
+        foreach ($samplePocs as $poc) {
+            PocRequest::create($poc);
+        }
     }
 }
