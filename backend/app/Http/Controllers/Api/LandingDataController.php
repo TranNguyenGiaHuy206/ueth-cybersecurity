@@ -19,7 +19,6 @@ class LandingDataController extends Controller
         $partners = Partner::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->limit(8)
             ->get();
 
         $featuredResources = ResourceItem::query()

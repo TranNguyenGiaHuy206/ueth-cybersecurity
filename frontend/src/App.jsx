@@ -12,6 +12,8 @@ import CustomerPortalModal from './components/common/CustomerPortalModal';
 import IncidentResponseModal from './components/common/IncidentResponseModal';
 import LegalModal from './components/common/LegalModal';
 import BackToTopButton from './components/common/BackToTopButton';
+import RevealOnScroll from './components/common/RevealOnScroll';
+import ScrollProgressBar from './components/common/ScrollProgressBar';
 import {
   getCurrentCustomer,
   getCustomerToken,
@@ -109,6 +111,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full bg-white text-uteh-dark">
+      <ScrollProgressBar />
+
       <AnnouncementBar
         text={lang === 'en' ? t.announcementText : data.settings.announcement_text}
         ctaLabel={t.announcementCta}
@@ -136,35 +140,51 @@ export default function App() {
           onOpenVideo={() => setVideoOpen(true)}
         />
         <LogoStrip partners={data.partners} lang={lang} t={t} />
-        <FeaturedResources
-          items={data.featured_resources}
-          lang={lang}
-          t={t}
-          onSelectResource={setSelectedResource}
-        />
-        <ChallengesSection t={t} />
-        <SectorTabsSection lang={lang} t={t} />
-        <ArchitectureSection lang={lang} t={t} />
-        <TestimonialsSection items={data.testimonials} lang={lang} t={t} />
-        <DemoPocSection
-          lang={lang}
-          t={t}
-          preferredSector={preferredSector}
-          currentUser={currentUser}
-        />
-        <UseCasesSection
-          items={data.use_cases}
-          lang={lang}
-          t={t}
-          onSelectUseCase={setSelectedUseCase}
-        />
-        <BlogResourcesSection
-          items={data.posts}
-          allFallbackItems={allFallbackResources}
-          lang={lang}
-          t={t}
-          onSelectResource={setSelectedResource}
-        />
+        <RevealOnScroll>
+          <FeaturedResources
+            items={data.featured_resources}
+            lang={lang}
+            t={t}
+            onSelectResource={setSelectedResource}
+          />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <ChallengesSection t={t} />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <SectorTabsSection lang={lang} t={t} />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <ArchitectureSection lang={lang} t={t} />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <TestimonialsSection items={data.testimonials} lang={lang} t={t} />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <DemoPocSection
+            lang={lang}
+            t={t}
+            preferredSector={preferredSector}
+            currentUser={currentUser}
+          />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <UseCasesSection
+            items={data.use_cases}
+            lang={lang}
+            t={t}
+            onSelectUseCase={setSelectedUseCase}
+          />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <BlogResourcesSection
+            items={data.posts}
+            allFallbackItems={allFallbackResources}
+            lang={lang}
+            t={t}
+            onSelectResource={setSelectedResource}
+          />
+        </RevealOnScroll>
         <NextStepBand t={t} />
       </main>
 

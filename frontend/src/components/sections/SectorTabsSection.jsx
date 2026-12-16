@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sectorTabs } from '../../data/sectorTabsData';
 
 const commandLocations = [
@@ -36,7 +36,16 @@ const commandLocations = [
 
 function SectorVisualPreview({ sectorId, lang }) {
   const [locId, setLocId] = useState('hanoi');
+  const [socTick, setSocTick] = useState(0);
   const isEn = lang === 'en';
+
+  useEffect(() => {
+    if (sectorId !== 'cyber') return;
+    const timer = setInterval(() => {
+      setSocTick((prev) => (prev + 1) % 4);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [sectorId]);
 
   if (sectorId === 'police') {
     const loc = commandLocations.find((l) => l.id === locId) || commandLocations[0];
@@ -155,29 +164,41 @@ function SectorVisualPreview({ sectorId, lang }) {
     );
   }
 
-  // Cybersecurity SOC/SIEM Dashboard
-  const events = [
+  // Cybersecurity SOC/SIEM Dashboard with live rotating event feed
+  const allEvents = [
     {
-      time: '15:50:12',
+      time: '15:52:08',
       type: 'EDR',
       msgVi: 'Cô lập tự động mã độc khả nghi tại endpoint #104',
       msgEn: 'Auto-isolated suspicious payload on endpoint #104',
       status: 'BLOCKED',
     },
     {
-      time: '15:48:04',
+      time: '15:50:41',
       type: 'DLP',
       msgVi: 'Ngăn chặn gửi tệp dữ liệu mật qua USB ngoài chính sách',
       msgEn: 'Blocked unauthorized sensitive file transfer to USB',
       status: 'PREVENTED',
     },
     {
-      time: '15:44:39',
+      time: '15:48:19',
       type: 'SIEM',
       msgVi: 'Cập nhật quy tắc tường lửa biên theo cảnh báo lỗ hổng mới',
       msgEn: 'Updated edge firewall rules per latest CVE advisory',
       status: 'APPLIED',
     },
+    {
+      time: '15:46:02',
+      type: 'XDR',
+      msgVi: 'Phát hiện và chặn kết nối C2 bất thường từ IP ngoài vùng',
+      msgEn: 'Detected & blocked anomalous C2 beacon from external IP',
+      status: 'ISOLATED',
+    },
+  ];
+  const events = [
+    allEvents[socTick % allEvents.length],
+    allEvents[(socTick + 1) % allEvents.length],
+    allEvents[(socTick + 2) % allEvents.length],
   ];
 
   return (
@@ -277,7 +298,7 @@ export default function SectorTabsSection({ lang, t }) {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-14">
+        <div key={current.id} className="animate-panel-in flex flex-wrap items-center gap-14">
           <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-5">
             <h3 className="m-0 text-[28px] font-extrabold leading-[1.2] sm:text-[32px]">
               {lang === 'en' ? current.titleEn : current.titleVi}

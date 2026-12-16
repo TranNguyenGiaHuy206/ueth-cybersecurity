@@ -155,7 +155,10 @@ export default function ArchitectureSection({ lang, t }) {
           </div>
 
           {/* Interactive Inspector Detail Panel */}
-          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-[#2A2A2E] bg-[#0B0B0D] p-7 text-white shadow-[0_18px_48px_rgba(11,11,13,0.18)] lg:col-span-4">
+          <div
+            key={`${selected.layerIdx}-${selected.itemIdx}`}
+            className="animate-panel-in flex flex-col justify-between gap-6 rounded-2xl border border-[#2A2A2E] bg-[#0B0B0D] p-7 text-white shadow-[0_18px_48px_rgba(11,11,13,0.18)] lg:col-span-4"
+          >
             <div className="flex flex-col gap-3">
               <span className="self-start rounded-full bg-uteh-red/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-uteh-redLight">
                 {activeLayer.label}
