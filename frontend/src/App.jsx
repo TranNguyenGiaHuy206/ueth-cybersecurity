@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AdminApp from './admin/AdminApp';
+import ContactPage from './pages/ContactPage';
 import AnnouncementBar from './components/layout/AnnouncementBar';
 import HeaderNav from './components/layout/HeaderNav';
 import Footer from './components/layout/Footer';
@@ -7,20 +8,15 @@ import SearchModal from './components/common/SearchModal';
 import ResourceDetailModal from './components/common/ResourceDetailModal';
 import UseCaseDetailModal from './components/common/UseCaseDetailModal';
 import VideoModal from './components/common/VideoModal';
-import CustomerAuthModal from './components/common/CustomerAuthModal';
-import CustomerPortalModal from './components/common/CustomerPortalModal';
 import IncidentResponseModal from './components/common/IncidentResponseModal';
 import LegalModal from './components/common/LegalModal';
 import BackToTopButton from './components/common/BackToTopButton';
 import RevealOnScroll from './components/common/RevealOnScroll';
 import ScrollProgressBar from './components/common/ScrollProgressBar';
-import {
-  getCurrentCustomer,
-  getCustomerToken,
-  logoutCustomer,
-} from './services/authService';
+import { getStoredToken } from './services/adminService';
 import HeroSection from './components/sections/HeroSection';
 import LogoStrip from './components/sections/LogoStrip';
+import SolutionBanner from './components/sections/SolutionBanner';
 import FeaturedResources from './components/sections/FeaturedResources';
 import ChallengesSection from './components/sections/ChallengesSection';
 import SectorTabsSection from './components/sections/SectorTabsSection';
@@ -37,16 +33,16 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname.startsWith('/admin')
   );
-  const { data, refetch: refetchLanding } = useLandingData();
+  const [isContactRoute, setIsContactRoute] = useState(
+    () => window.location.pathname.startsWith('/lien-he')
+  );
+  const { data, refetch: refetchLanding } = useLandingData(!isAdminRoute);
   const { lang, setLang, t } = useLanguage();
   const [searchOpen, setSearchOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [selectedResource, setSelectedResource] = useState(null);
   const [selectedUseCase, setSelectedUseCase] = useState(null);
   const [preferredSector, setPreferredSector] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [portalOpen, setPortalOpen] = useState(false);
   const [incidentOpen, setIncidentOpen] = useState(false);
   const [legalDoc, setLegalDoc] = useState(null);
   const wasAdminRef = useRef(isAdminRoute);
@@ -65,37 +61,77 @@ export default function App() {
   }, [isAdminRoute, t]);
 
   useEffect(() => {
-    if (!getCustomerToken()) return;
-    getCurrentCustomer()
-      .then((res) => setCurrentUser(res.user))
-      .catch(() => setCurrentUser(null));
-  }, [isAdminRoute]);
-
-  const handleCustomerLogout = async () => {
-    await logoutCustomer();
-    setCurrentUser(null);
-  };
-
-  useEffect(() => {
     const onPopState = () => {
       setIsAdminRoute(window.location.pathname.startsWith('/admin'));
+      setIsContactRoute(window.location.pathname.startsWith('/lien-he'));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigateTo = (path) => {
-    window.history.pushState({}, '', path);
-    setIsAdminRoute(path.startsWith('/admin'));
+    const [pathname, hash] = path.split('#');
+    const cleanPath = pathname || '/';
+    window.history.pushState({}, '', hash ? `${cleanPath}#${hash}` : cleanPath);
+    setIsAdminRoute(cleanPath.startsWith('/admin'));
+    setIsContactRoute(cleanPath.startsWith('/lien-he'));
+    if (hash) {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   if (isAdminRoute) {
+    return <AdminApp onBackHome={() => navigateTo('/')} />;
+  }
+
+  if (isContactRoute) {
     return (
-      <AdminApp
-        onBackHome={() => navigateTo('/')}
-        onAdminAuthenticated={setCurrentUser}
-        onAdminLogout={() => setCurrentUser(null)}
-      />
+      <>
+        <ContactPage
+          settings={data.settings}
+          lang={lang}
+          onSelectLang={setLang}
+          t={t}
+          onBackHome={(targetHash) => navigateTo(targetHash ? `/${targetHash}` : '/')}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenIncident={() => setIncidentOpen(true)}
+          onOpenLegal={setLegalDoc}
+        />
+        <SearchModal
+          isOpen={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onSelectResource={(r) => {
+            navigateTo('/');
+            setSelectedResource(r);
+          }}
+          onSelectUseCase={(u) => {
+            navigateTo('/');
+            setSelectedUseCase(u);
+          }}
+          lang={lang}
+          t={t}
+        />
+        <IncidentResponseModal
+          isOpen={incidentOpen}
+          onClose={() => setIncidentOpen(false)}
+          onRequestUrgent={() => {
+            navigateTo('/');
+            setTimeout(() => scrollToDemo('cyber'), 100);
+          }}
+          settings={data.settings}
+          lang={lang}
+        />
+        <LegalModal
+          docKey={legalDoc}
+          onClose={() => setLegalDoc(null)}
+          lang={lang}
+        />
+      </>
     );
   }
 
@@ -129,11 +165,8 @@ export default function App() {
         lang={lang}
         onSelectLang={setLang}
         onOpenSearch={() => setSearchOpen(true)}
-        currentUser={currentUser}
-        onOpenAuth={() => setAuthOpen(true)}
-        onOpenPortal={() => setPortalOpen(true)}
-        onOpenAdmin={() => navigateTo('/admin')}
-        onLogout={handleCustomerLogout}
+        onOpenContact={() => navigateTo('/lien-he')}
+        onNavigateHome={() => navigateTo('/')}
         t={t}
       />
 
@@ -144,7 +177,19 @@ export default function App() {
           t={t}
           onOpenVideo={() => setVideoOpen(true)}
         />
-        <LogoStrip partners={data.partners} lang={lang} t={t} />
+        <RevealOnScroll>
+          <LogoStrip partners={data.partners} lang={lang} t={t} />
+        </RevealOnScroll>
+        <RevealOnScroll direction="zoom" delay={60}>
+          <SolutionBanner
+            t={t}
+            onRequestPoc={() => scrollToDemo()}
+            onExploreSolutions={() => {
+              const el = document.getElementById('tai-nguyen-tieu-diem');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </RevealOnScroll>
         <RevealOnScroll>
           <FeaturedResources
             items={data.featured_resources}
@@ -170,7 +215,6 @@ export default function App() {
             lang={lang}
             t={t}
             preferredSector={preferredSector}
-            currentUser={currentUser}
           />
         </RevealOnScroll>
         <RevealOnScroll>
@@ -190,7 +234,9 @@ export default function App() {
             onSelectResource={setSelectedResource}
           />
         </RevealOnScroll>
-        <NextStepBand t={t} />
+        <RevealOnScroll>
+          <NextStepBand t={t} onOpenContact={() => navigateTo('/lien-he')} />
+        </RevealOnScroll>
       </main>
 
       <Footer
@@ -199,6 +245,7 @@ export default function App() {
         t={t}
         onOpenLegal={setLegalDoc}
         onOpenIncident={() => setIncidentOpen(true)}
+        onOpenContact={() => navigateTo('/lien-he')}
       />
 
       <SearchModal
@@ -233,28 +280,6 @@ export default function App() {
         lang={lang}
       />
 
-      <CustomerAuthModal
-        isOpen={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onAuthenticated={(user) => {
-          setCurrentUser(user);
-          if (user?.role === 'admin') {
-            navigateTo('/admin');
-          }
-        }}
-        lang={lang}
-      />
-
-      <CustomerPortalModal
-        isOpen={portalOpen}
-        user={currentUser}
-        onClose={() => setPortalOpen(false)}
-        onNewPoc={() => scrollToDemo()}
-        onOpenAdmin={() => navigateTo('/admin')}
-        onLogout={handleCustomerLogout}
-        lang={lang}
-      />
-
       <IncidentResponseModal
         isOpen={incidentOpen}
         onClose={() => setIncidentOpen(false)}
@@ -270,6 +295,17 @@ export default function App() {
       />
 
       <BackToTopButton lang={lang} />
+
+      {Boolean(getStoredToken()) && (
+        <button
+          type="button"
+          onClick={() => navigateTo('/admin')}
+          className="fixed bottom-6 left-6 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-uteh-dark/95 px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_rgba(11,11,13,0.28)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-uteh-red"
+        >
+          <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+          <span>{lang === 'en' ? '← Back to Admin Panel' : '← Quay lại trang quản lý'}</span>
+        </button>
+      )}
     </div>
   );
 }

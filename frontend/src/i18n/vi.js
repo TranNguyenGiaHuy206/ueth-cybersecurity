@@ -47,6 +47,19 @@ const vi = {
     heading: 'Khách hàng & đối tác công nghệ',
     names: {},
   },
+  banner: {
+    eyebrow: 'Bộ giải pháp mới 2026',
+    title: 'Bảo mật dữ liệu Y tế & AI-DMS On-Premise cho Công an số',
+    subtitle:
+      'Hợp nhất bảo vệ dữ liệu bệnh án điện tử (Zero Trust / Netskope One) và nền tảng quản lý, tra cứu văn bản bằng AI nội bộ 100% — triển khai nhanh, tuân thủ nghiêm ngặt quy định Việt Nam.',
+    ctaPrimary: 'Đăng ký tư vấn & PoC',
+    ctaSecondary: 'Xem giải pháp mới →',
+    highlights: [
+      { value: '0', label: 'Cảnh báo sai DLP (EDM)' },
+      { value: '100%', label: 'On-premise bảo vệ bí mật' },
+      { value: '-80%', label: 'Thời gian chờ luân chuyển' },
+    ],
+  },
   resources: {
     categories: {
       report: 'Báo cáo',
@@ -141,7 +154,9 @@ const vi = {
       'Chuyên gia của chúng tôi khảo sát hiện trạng và triển khai thử nghiệm ngay trên hạ tầng của bạn.',
     fullName: 'Họ và tên',
     organization: 'Đơn vị',
-    email: 'Email',
+    email: 'Email công tác',
+    emailPlaceholder: 'ten@donvi.vn',
+    emailValid: 'Email hợp lệ.',
     sector: 'Lĩnh vực quan tâm',
     consent: 'Tôi đồng ý cho phép xử lý dữ liệu cá nhân theo Chính sách bảo mật.',
     submit: 'Gửi yêu cầu',
@@ -149,6 +164,15 @@ const vi = {
     successDefault: 'Gửi yêu cầu thành công.',
     validationError: 'Vui lòng kiểm tra lại các thông tin bên dưới.',
     networkError: 'Không thể kết nối máy chủ API. Vui lòng thử lại sau hoặc liên hệ trực tiếp qua hotline.',
+    errors: {
+      fullNameRequired: 'Vui lòng nhập họ và tên.',
+      organizationRequired: 'Vui lòng nhập tên đơn vị.',
+      emailRequired: 'Vui lòng nhập email công tác.',
+      emailInvalid: 'Địa chỉ email không đúng định dạng (ví dụ: ten@donvi.vn).',
+      emailTooLong: 'Địa chỉ email không được vượt quá 150 ký tự.',
+      sectorRequired: 'Vui lòng chọn lĩnh vực quan tâm.',
+      consentRequired: 'Bạn cần đồng ý cho phép xử lý dữ liệu cá nhân.',
+    },
     sectors: {
       police: 'Công an số',
       health: 'Y tế số',

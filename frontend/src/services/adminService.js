@@ -1,6 +1,8 @@
 import apiClient from './apiClient';
 
 const TOKEN_KEY = 'uteh_admin_token';
+const USER_CACHE_KEY = 'uteh_admin_user';
+const STATS_CACHE_KEY = 'uteh_admin_stats';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -11,6 +13,42 @@ export function setStoredToken(token) {
     localStorage.setItem(TOKEN_KEY, token);
   } else {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_CACHE_KEY);
+    localStorage.removeItem(STATS_CACHE_KEY);
+  }
+}
+
+export function getCachedAdminUser() {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedAdminUser(user) {
+  if (user) {
+    localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(USER_CACHE_KEY);
+  }
+}
+
+export function getCachedAdminStats() {
+  try {
+    const raw = localStorage.getItem(STATS_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedAdminStats(stats) {
+  if (stats) {
+    localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(stats));
+  } else {
+    localStorage.removeItem(STATS_CACHE_KEY);
   }
 }
 
@@ -22,12 +60,13 @@ function authConfig() {
 export async function adminLogin(email, password) {
   const { data } = await apiClient.post('/admin/login', { email, password });
   setStoredToken(data.token);
-  localStorage.setItem('uteh_customer_token', data.token);
+  setCachedAdminUser(data.user);
   return data;
 }
 
 export async function adminMe() {
   const { data } = await apiClient.get('/admin/me', authConfig());
+  if (data?.user) setCachedAdminUser(data.user);
   return data;
 }
 
@@ -41,6 +80,7 @@ export async function adminLogout() {
 
 export async function getAdminStats() {
   const { data } = await apiClient.get('/admin/stats', authConfig());
+  if (data) setCachedAdminStats(data);
   return data;
 }
 
@@ -63,6 +103,28 @@ export async function updatePocStatus(id, status) {
 
 export async function deletePocRequest(id) {
   const { data } = await apiClient.delete(`/admin/poc-requests/${id}`, authConfig());
+  return data;
+}
+
+export async function getAdminContactMessages(params = {}) {
+  const { data } = await apiClient.get('/admin/contact-messages', {
+    ...authConfig(),
+    params,
+  });
+  return data;
+}
+
+export async function updateContactStatus(id, status) {
+  const { data } = await apiClient.patch(
+    `/admin/contact-messages/${id}`,
+    { status },
+    authConfig()
+  );
+  return data;
+}
+
+export async function deleteContactMessage(id) {
+  const { data } = await apiClient.delete(`/admin/contact-messages/${id}`, authConfig());
   return data;
 }
 

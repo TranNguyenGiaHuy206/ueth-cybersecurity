@@ -87,6 +87,167 @@ const categoryHighlights = {
   },
 };
 
+function renderInlineBold(text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-bold text-uteh-dark">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+function RichArticleContent({ content }) {
+  const lines = String(content).split('\n');
+  const blocks = [];
+  let listBuffer = [];
+  let tableBuffer = [];
+
+  const flushList = () => {
+    if (listBuffer.length > 0) {
+      blocks.push({ type: 'list', items: listBuffer });
+      listBuffer = [];
+    }
+  };
+
+  const flushTable = () => {
+    if (tableBuffer.length > 0) {
+      const rows = tableBuffer
+        .map((line) =>
+          line
+            .replace(/^\||\|$/g, '')
+            .split('|')
+            .map((cell) => cell.trim())
+        )
+        .filter(
+          (cells) =>
+            !cells.every((c) => c.replaceAll('-', '').replaceAll(':', '').trim() === '')
+        );
+      if (rows.length > 0) {
+        blocks.push({ type: 'table', header: rows[0], rows: rows.slice(1) });
+      }
+      tableBuffer = [];
+    }
+  };
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flushList();
+      flushTable();
+      continue;
+    }
+    if (line.startsWith('|') && line.endsWith('|')) {
+      flushList();
+      tableBuffer.push(line);
+    } else if (line.startsWith('## ')) {
+      flushList();
+      flushTable();
+      blocks.push({ type: 'h2', text: line.slice(3).trim() });
+    } else if (line.startsWith('### ')) {
+      flushList();
+      flushTable();
+      blocks.push({ type: 'h3', text: line.slice(4).trim() });
+    } else if (line.startsWith('> ')) {
+      flushList();
+      flushTable();
+      blocks.push({ type: 'callout', text: line.slice(2).trim() });
+    } else if (line.startsWith('- ')) {
+      flushTable();
+      listBuffer.push(line.slice(2).trim());
+    } else {
+      flushList();
+      flushTable();
+      blocks.push({ type: 'p', text: line });
+    }
+  }
+  flushList();
+  flushTable();
+
+  return (
+    <div className="space-y-4 text-[14.5px] leading-relaxed text-zinc-700">
+      {blocks.map((block, idx) => {
+        if (block.type === 'h2') {
+          return (
+            <h5
+              key={idx}
+              className="flex items-center gap-2.5 border-b border-uteh-border/70 pb-1.5 pt-4 text-[17px] font-extrabold text-uteh-dark first:pt-0"
+            >
+              <span className="h-5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
+              <span>{block.text}</span>
+            </h5>
+          );
+        }
+        if (block.type === 'h3') {
+          return (
+            <h6
+              key={idx}
+              className="pt-2 text-[15px] font-bold text-uteh-dark"
+            >
+              {renderInlineBold(block.text)}
+            </h6>
+          );
+        }
+        if (block.type === 'callout') {
+          return (
+            <div
+              key={idx}
+              className="rounded-xl border-l-4 border-uteh-red bg-red-50/75 px-4 py-3.5 text-[13.5px] font-medium leading-relaxed text-uteh-dark"
+            >
+              {renderInlineBold(block.text)}
+            </div>
+          );
+        }
+        if (block.type === 'table') {
+          return (
+            <div key={idx} className="my-2 overflow-x-auto rounded-xl border border-uteh-border">
+              <table className="w-full border-collapse text-left text-[13px]">
+                <thead className="bg-uteh-dark text-white">
+                  <tr>
+                    {block.header.map((cell, ci) => (
+                      <th key={ci} className="px-3.5 py-2.5 font-bold">
+                        {renderInlineBold(cell)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-uteh-border bg-white">
+                  {block.rows.map((row, ri) => (
+                    <tr key={ri} className={ri % 2 === 1 ? 'bg-zinc-50/70' : 'bg-white'}>
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="px-3.5 py-2.5 align-top leading-snug text-zinc-700">
+                          {renderInlineBold(cell)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        if (block.type === 'list') {
+          return (
+            <ul key={idx} className="space-y-2 pl-1">
+              {block.items.map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
+                  <span>{renderInlineBold(item)}</span>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return <p key={idx}>{renderInlineBold(block.text)}</p>;
+      })}
+    </div>
+  );
+}
+
 export default function ResourceDetailModal({ resource, onClose, onRequestDemo, lang, t }) {
   useEffect(() => {
     if (!resource) return;
@@ -117,7 +278,7 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-uteh-border bg-white text-uteh-dark shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-uteh-border bg-white text-uteh-dark shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-uteh-border bg-uteh-dark px-6 py-5 text-white">
@@ -137,9 +298,13 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-[#3F3F46] px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-uteh-darkSurface hover:text-white"
+            aria-label={isEn ? 'Close' : 'Đóng'}
+            title={isEn ? 'Close' : 'Đóng'}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3F3F46] text-zinc-300 transition hover:bg-uteh-darkSurface hover:text-white"
           >
-            {isEn ? 'Close' : 'Đóng'}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
@@ -159,9 +324,7 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
               {isEn ? 'Article / Document Content' : 'Nội dung bài viết / tài liệu'}
             </h4>
             {customContent && customContent.trim() ? (
-              <div className="whitespace-pre-line text-sm leading-relaxed text-zinc-700">
-                {customContent}
-              </div>
+              <RichArticleContent content={customContent} />
             ) : (
               <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-700">
                 {highlights.map((point) => (
@@ -181,13 +344,6 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full border border-uteh-border px-5 py-2.5 text-sm font-semibold text-uteh-dark hover:bg-uteh-lightGray"
-            >
-              {isEn ? 'Close' : 'Đóng'}
-            </button>
             <button
               type="button"
               onClick={() => {

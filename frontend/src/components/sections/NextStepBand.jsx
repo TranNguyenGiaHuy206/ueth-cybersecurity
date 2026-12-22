@@ -1,4 +1,4 @@
-export default function NextStepBand({ t }) {
+export default function NextStepBand({ t, onOpenContact }) {
   return (
     <section
       className="px-6 py-[72px] text-white"
@@ -12,12 +12,13 @@ export default function NextStepBand({ t }) {
           {t.nextStep.title}
         </h2>
         <div className="flex flex-wrap gap-3">
-          <a
-            href="#ve-chung-toi"
+          <button
+            type="button"
+            onClick={onOpenContact}
             className="rounded-full border-[1.5px] border-white px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-white/10"
           >
             {t.nextStep.contact}
-          </a>
+          </button>
           <a
             href="#demo"
             className="rounded-full bg-white px-[26px] py-[15px] text-[15px] font-bold text-[#A8131A] transition hover:bg-zinc-100"

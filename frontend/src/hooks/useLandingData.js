@@ -66,13 +66,14 @@ const fallbackData = {
   ],
 };
 
-export function useLandingData() {
+export function useLandingData(enabled = true) {
   const [data, setData] = useState(fallbackData);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [usingFallback, setUsingFallback] = useState(false);
 
   const refetch = useCallback(() => {
     let active = true;
+    setLoading(true);
     getLandingData()
       .then((res) => {
         if (active && res) {
@@ -95,8 +96,12 @@ export function useLandingData() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return undefined;
+    }
     return refetch();
-  }, [refetch]);
+  }, [enabled, refetch]);
 
   return { data, loading, usingFallback, refetch };
 }

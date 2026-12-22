@@ -9,16 +9,22 @@ import {
   createAdminResource,
   deleteAdminPartner,
   deleteAdminResource,
+  deleteContactMessage,
   deletePocRequest,
+  getAdminContactMessages,
   getAdminPartners,
   getAdminPocRequests,
   getAdminResources,
   getAdminSettings,
   getAdminStats,
+  getCachedAdminStats,
+  getCachedAdminUser,
   getStoredToken,
+  setStoredToken,
   updateAdminPartner,
   updateAdminResource,
   updateAdminSettings,
+  updateContactStatus,
   updatePocStatus,
   uploadAdminImage,
 } from '../services/adminService';
@@ -43,6 +49,19 @@ const statusOptions = [
   { value: 'new', label: 'Mới', badge: 'bg-red-100 text-red-700' },
   { value: 'contacted', label: 'Đã liên hệ', badge: 'bg-amber-100 text-amber-800' },
   { value: 'poc_scheduled', label: 'Đã hẹn PoC', badge: 'bg-emerald-100 text-emerald-700' },
+];
+
+const contactSubjectLabels = {
+  pricing: 'Báo giá giải pháp',
+  partnership: 'Hợp tác & Đối tác',
+  support: 'Hỗ trợ kỹ thuật',
+  other: 'Nội dung khác',
+};
+
+const contactStatusOptions = [
+  { value: 'new', label: 'Mới', badge: 'bg-red-100 text-red-700' },
+  { value: 'read', label: 'Đã đọc', badge: 'bg-amber-100 text-amber-800' },
+  { value: 'replied', label: 'Đã phản hồi', badge: 'bg-emerald-100 text-emerald-700' },
 ];
 
 const categoryLabels = {
@@ -86,15 +105,19 @@ const emptyPartnerForm = {
 };
 
 export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogout }) {
-  const [user, setUser] = useState(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [user, setUser] = useState(() => (getStoredToken() ? getCachedAdminUser() : null));
+  const [checkingAuth, setCheckingAuth] = useState(
+    () => Boolean(getStoredToken() && !getCachedAdminUser())
+  );
   const [activeTab, setActiveTab] = useState('overview');
   const [toast, setToast] = useState('');
 
   // Data states
-  const [stats, setStats] = useState(null);
+  const [stats, setStats] = useState(() => (getStoredToken() ? getCachedAdminStats() : null));
   const [pocList, setPocList] = useState([]);
   const [pocFilter, setPocFilter] = useState({ status: '', sector: '', q: '' });
+  const [contactList, setContactList] = useState([]);
+  const [contactFilter, setContactFilter] = useState({ status: '', subject: '', q: '' });
   const [resources, setResources] = useState([]);
   const [resourceForm, setResourceForm] = useState(emptyResourceForm);
   const [showResourceForm, setShowResourceForm] = useState(false);
@@ -123,13 +146,33 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
       setCheckingAuth(false);
       return;
     }
-    adminMe()
-      .then((res) => {
-        setUser(res.user);
-        onAuthRef.current?.(res.user);
-      })
-      .catch(() => setUser(null))
-      .finally(() => setCheckingAuth(false));
+
+    let cancelled = false;
+    Promise.all([
+      adminMe()
+        .then((res) => {
+          if (cancelled) return;
+          setUser(res.user);
+          onAuthRef.current?.(res.user);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setStoredToken(null);
+          setUser(null);
+          setStats(null);
+        }),
+      getAdminStats()
+        .then((res) => {
+          if (!cancelled && res) setStats(res);
+        })
+        .catch(() => {}),
+    ]).finally(() => {
+      if (!cancelled) setCheckingAuth(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const loadOverview = useCallback(async () => {
@@ -145,6 +188,15 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     const res = await getAdminPocRequests(params);
     setPocList(res.data || []);
   }, [pocFilter]);
+
+  const loadContacts = useCallback(async () => {
+    const params = {};
+    if (contactFilter.status) params.status = contactFilter.status;
+    if (contactFilter.subject) params.subject = contactFilter.subject;
+    if (contactFilter.q.trim()) params.q = contactFilter.q.trim();
+    const res = await getAdminContactMessages(params);
+    setContactList(res.data || []);
+  }, [contactFilter]);
 
   const loadResources = useCallback(async () => {
     const res = await getAdminResources();
@@ -162,15 +214,23 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   }, []);
 
   const userId = user?.id;
+  const didMountOverviewRef = useRef(false);
 
   useEffect(() => {
     if (!userId) return;
-    if (activeTab === 'overview') loadOverview();
+    if (activeTab === 'overview') {
+      if (!didMountOverviewRef.current) {
+        didMountOverviewRef.current = true;
+        return;
+      }
+      loadOverview();
+    }
     if (activeTab === 'poc') loadPoc();
+    if (activeTab === 'contacts') loadContacts();
     if (activeTab === 'resources') loadResources();
     if (activeTab === 'partners') loadPartners();
     if (activeTab === 'settings') loadSettings();
-  }, [userId, activeTab, loadOverview, loadPoc, loadResources, loadPartners, loadSettings]);
+  }, [userId, activeTab, loadOverview, loadPoc, loadContacts, loadResources, loadPartners, loadSettings]);
 
   const handleLogout = async () => {
     await adminLogout();
@@ -195,6 +255,26 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         await deletePocRequest(item.id);
         showToast('Đã xóa đơn PoC.');
         await loadPoc();
+      },
+    });
+  };
+
+  const handleContactStatusChange = async (id, status) => {
+    await updateContactStatus(id, status);
+    showToast('Đã cập nhật trạng thái tin nhắn liên hệ.');
+    loadContacts();
+    if (stats) loadOverview();
+  };
+
+  const handleDeleteContact = (item) => {
+    setConfirmState({
+      title: 'Xác nhận xóa tin nhắn liên hệ',
+      message: 'Tin nhắn liên hệ này sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+      itemLabel: `${item.full_name} (${item.email})`,
+      onConfirm: async () => {
+        await deleteContactMessage(item.id);
+        showToast('Đã xóa tin nhắn liên hệ.');
+        await loadContacts();
       },
     });
   };
@@ -336,6 +416,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const navTabs = [
     { id: 'overview', label: 'Tổng quan' },
     { id: 'poc', label: 'Đơn tư vấn & PoC' },
+    { id: 'contacts', label: 'Tin nhắn liên hệ' },
     { id: 'resources', label: 'Tài nguyên & Tin tức' },
     { id: 'partners', label: 'Khách hàng & Đối tác' },
     { id: 'settings', label: 'Cấu hình trang' },
@@ -592,6 +673,111 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                     <tr>
                       <td colSpan="5" className="px-4 py-8 text-center text-uteh-muted">
                         Không có đơn đăng ký PoC nào khớp bộ lọc.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2B: CONTACT MESSAGES */}
+        {activeTab === 'contacts' && (
+          <div className="flex flex-col gap-5">
+            <h1 className="text-2xl font-extrabold">Quản lý Tin nhắn liên hệ (/lien-he)</h1>
+
+            <div className="flex flex-wrap gap-3 rounded-2xl border border-uteh-border bg-white p-4">
+              <input
+                type="search"
+                placeholder="Tìm theo họ tên, email, SĐT, nội dung..."
+                value={contactFilter.q}
+                onChange={(e) => setContactFilter((p) => ({ ...p, q: e.target.value }))}
+                className="h-10 min-w-[220px] flex-1 rounded-xl border border-uteh-border px-3 text-sm outline-none focus:border-uteh-red"
+              />
+              <select
+                value={contactFilter.subject}
+                onChange={(e) => setContactFilter((p) => ({ ...p, subject: e.target.value }))}
+                className="h-10 rounded-xl border border-uteh-border bg-white px-3 text-sm"
+              >
+                <option value="">Tất cả chủ đề</option>
+                {Object.entries(contactSubjectLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={contactFilter.status}
+                onChange={(e) => setContactFilter((p) => ({ ...p, status: e.target.value }))}
+                className="h-10 rounded-xl border border-uteh-border bg-white px-3 text-sm"
+              >
+                <option value="">Tất cả trạng thái</option>
+                {contactStatusOptions.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-uteh-border bg-white">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="border-b border-uteh-border bg-uteh-lightGray text-xs uppercase text-uteh-muted">
+                  <tr>
+                    <th className="px-4 py-3">Người gửi</th>
+                    <th className="px-4 py-3">Chủ đề</th>
+                    <th className="px-4 py-3">Nội dung</th>
+                    <th className="px-4 py-3">Trạng thái</th>
+                    <th className="px-4 py-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-uteh-border">
+                  {contactList.map((item) => (
+                    <tr key={item.id} className="align-top hover:bg-zinc-50">
+                      <td className="px-4 py-3">
+                        <div className="font-semibold">{item.full_name}</div>
+                        <div className="text-xs text-uteh-muted">{item.email}</div>
+                        {item.phone && (
+                          <div className="text-xs text-uteh-muted">SĐT: {item.phone}</div>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="rounded-full bg-uteh-lightGray px-2.5 py-1 text-xs font-semibold">
+                          {contactSubjectLabels[item.subject] || item.subject}
+                        </span>
+                      </td>
+                      <td className="max-w-[340px] whitespace-pre-line px-4 py-3 text-xs leading-relaxed text-zinc-700">
+                        {item.message}
+                      </td>
+                      <td className="px-4 py-3">
+                        <select
+                          value={item.status}
+                          onChange={(e) => handleContactStatusChange(item.id, e.target.value)}
+                          className="rounded-lg border border-uteh-border bg-white px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-uteh-red"
+                        >
+                          {contactStatusOptions.map((s) => (
+                            <option key={s.value} value={s.value}>
+                              {s.label}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteContact(item)}
+                          className="text-xs font-bold text-uteh-red hover:underline"
+                        >
+                          Xóa
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {contactList.length === 0 && (
+                    <tr>
+                      <td colSpan="5" className="px-4 py-8 text-center text-uteh-muted">
+                        Chưa có tin nhắn liên hệ nào.
                       </td>
                     </tr>
                   )}

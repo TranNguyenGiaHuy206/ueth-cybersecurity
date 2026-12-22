@@ -2,6 +2,14 @@ import { useState } from 'react';
 import UtehLogo from '../common/UtehLogo';
 
 function ChevronDown({ open }) {
+  const handleSectionLink = (e, href) => {
+    setOpenMenu(null);
+    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+      e.preventDefault();
+      onNavigateHome(href);
+    }
+  };
+
   return (
     <svg
       width="14"
@@ -24,16 +32,13 @@ export default function HeaderNav({
   lang,
   onSelectLang,
   onOpenSearch,
-  currentUser,
-  onOpenAuth,
-  onOpenPortal,
-  onOpenAdmin,
-  onLogout,
+  onOpenContact,
+  onNavigateHome,
+  isContactPage = false,
   t,
 }) {
   const [openMenu, setOpenMenu] = useState(null);
   const [langOpen, setLangOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
 
   const isEn = lang === 'en';
 
@@ -160,20 +165,51 @@ export default function HeaderNav({
     },
   ];
 
+  const handleSectionLink = (e, href) => {
+    setOpenMenu(null);
+    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+      e.preventDefault();
+      onNavigateHome(href);
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-uteh-border/90 bg-white/95 shadow-[0_1px_12px_rgba(11,11,13,0.05)] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1340px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:flex-nowrap lg:px-6">
-        <a href="#" className="shrink-0 text-uteh-dark">
+        <div className="shrink-0 select-none text-uteh-dark">
           <UtehLogo />
-        </a>
+        </div>
 
         <nav
           aria-label={t.nav.mainMenuAria}
           className="flex flex-wrap items-center gap-0.5 text-[14px] font-semibold lg:flex-nowrap"
         >
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpenMenu(null);
+              if (onNavigateHome) {
+                onNavigateHome();
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className="inline-flex items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-uteh-dark transition hover:bg-uteh-lightGray hover:text-uteh-red xl:px-3.5"
+          >
+            {isEn ? 'Home' : 'Trang chủ'}
+          </a>
           {navItems.map((item) => {
             const isOpen = openMenu === item.id;
-            return (
+            const handleSectionLink = (e, href) => {
+    setOpenMenu(null);
+    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+      e.preventDefault();
+      onNavigateHome(href);
+    }
+  };
+
+  return (
               <div
                 key={item.id}
                 className="relative"
@@ -181,11 +217,11 @@ export default function HeaderNav({
                 onMouseLeave={() => setOpenMenu(null)}
               >
                 <a
-                  href={item.href}
+                  href={isContactPage ? `/${item.href}` : item.href}
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 transition xl:px-3.5 ${
                     isOpen ? 'bg-uteh-lightGray text-uteh-red' : 'text-uteh-dark hover:text-uteh-red'
                   }`}
-                  onClick={() => setOpenMenu(null)}
+                  onClick={(e) => handleSectionLink(e, item.href)}
                 >
                   <span>{item.label}</span>
                   <ChevronDown open={isOpen} />
@@ -198,8 +234,8 @@ export default function HeaderNav({
                         {item.items.map((sub) => (
                           <a
                             key={sub.label}
-                            href={sub.href}
-                            onClick={() => setOpenMenu(null)}
+                            href={isContactPage ? `/${sub.href}` : sub.href}
+                            onClick={(e) => handleSectionLink(e, sub.href)}
                             className="group rounded-xl px-3.5 py-2.5 transition hover:bg-uteh-lightGray"
                           >
                             <div className="text-sm font-bold text-uteh-dark group-hover:text-uteh-red">
@@ -222,8 +258,8 @@ export default function HeaderNav({
                           </div>
                         </div>
                         <a
-                          href="#tai-nguyen"
-                          onClick={() => setOpenMenu(null)}
+                          href={isContactPage ? '/#tai-nguyen' : '#tai-nguyen'}
+                          onClick={(e) => handleSectionLink(e, '#tai-nguyen')}
                           className="mt-4 inline-block text-xs font-bold text-white underline hover:text-uteh-redLight"
                         >
                           {t.nav.featuredCalloutCta}
@@ -298,7 +334,15 @@ export default function HeaderNav({
                 <div className="rounded-xl border border-uteh-border bg-white p-1.5 shadow-[0_12px_32px_rgba(11,11,13,0.12)]">
                   {languages.map((item) => {
                     const active = lang === item.code;
-                    return (
+                    const handleSectionLink = (e, href) => {
+    setOpenMenu(null);
+    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+      e.preventDefault();
+      onNavigateHome(href);
+    }
+  };
+
+  return (
                       <button
                         key={item.code}
                         type="button"
@@ -342,92 +386,26 @@ export default function HeaderNav({
             )}
           </div>
 
-          {currentUser ? (
-            <div
-              className="relative"
-              onMouseEnter={() => setUserOpen(true)}
-              onMouseLeave={() => setUserOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setUserOpen((prev) => !prev)}
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-uteh-border bg-white px-2.5 text-[13px] font-semibold text-uteh-dark transition hover:border-uteh-dark"
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-uteh-dark text-xs font-bold text-white">
-                  {currentUser.name?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
-                <span className="max-w-[88px] truncate">{currentUser.name}</span>
-                <ChevronDown open={userOpen} />
-              </button>
-
-              {userOpen && (
-                <div className="absolute right-0 top-full z-50 min-w-[216px] pt-1.5">
-                  <div className="rounded-xl border border-uteh-border bg-white p-1.5 shadow-[0_12px_32px_rgba(11,11,13,0.12)]">
-                    <div className="border-b border-uteh-border px-3 py-2 text-xs text-uteh-muted">
-                      <div className="truncate font-bold text-uteh-dark">{currentUser.name}</div>
-                      <div className="truncate">{currentUser.email}</div>
-                    </div>
-                    {currentUser.role === 'admin' ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUserOpen(false);
-                          onOpenAdmin();
-                        }}
-                        className="mt-1 block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-uteh-dark hover:bg-uteh-lightGray hover:text-uteh-red"
-                      >
-                        {isEn ? 'Admin Dashboard' : 'Trang Quản trị (/admin)'}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUserOpen(false);
-                          onOpenPortal();
-                        }}
-                        className="mt-1 block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-uteh-dark hover:bg-uteh-lightGray hover:text-uteh-red"
-                      >
-                        {isEn ? 'My PoC Requests' : 'Đơn PoC của tôi'}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setUserOpen(false);
-                        await onLogout();
-                      }}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-uteh-red hover:bg-red-50"
-                    >
-                      {isEn ? 'Sign Out' : 'Đăng xuất'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
+          {isContactPage ? (
             <button
               type="button"
-              onClick={onOpenAuth}
-              className="h-10 rounded-lg border border-uteh-border bg-white px-3 text-[13px] font-semibold text-uteh-dark transition hover:border-uteh-dark"
+              onClick={onNavigateHome}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a]"
             >
-              {isEn ? 'Sign In' : 'Đăng nhập'}
-            </button>
-          )}
-
-          {currentUser?.role === 'admin' ? (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="h-10 rounded-full bg-uteh-dark px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(11,11,13,0.2)] transition hover:bg-uteh-red"
-            >
-              {isEn ? 'Admin Panel' : 'Vào Quản trị'}
+              <span>{isEn ? '← Home' : '← Trang chủ'}</span>
             </button>
           ) : (
             <a
-              href="#demo"
+              href={onOpenContact ? '/lien-he' : '#demo'}
+              onClick={(e) => {
+                if (onOpenContact) {
+                  e.preventDefault();
+                  onOpenContact();
+                }
+              }}
               className="inline-flex h-10 items-center rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a]"
             >
-              {t.nav.bookDemo}
+              {isEn ? 'Contact' : 'Liên hệ'}
             </a>
           )}
         </div>

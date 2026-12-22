@@ -1,6 +1,6 @@
 import UtehLogo from '../common/UtehLogo';
 
-export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident }) {
+export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident, onOpenContact }) {
   return (
     <footer id="ve-chung-toi" className="bg-uteh-dark px-6 pb-8 pt-[72px] text-zinc-300">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
@@ -79,6 +79,15 @@ export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident 
             <span>{lang === 'en' ? t.footer.officeAddress : settings.office_address}</span>
             <span>Hotline: {settings.hotline}</span>
             <span>{settings.contact_email}</span>
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="mt-1 self-start text-xs font-bold text-uteh-redLight hover:underline"
+              >
+                {lang === 'en' ? 'Open Contact Page →' : 'Mở trang Liên hệ →'}
+              </button>
+            )}
           </div>
         </div>
 

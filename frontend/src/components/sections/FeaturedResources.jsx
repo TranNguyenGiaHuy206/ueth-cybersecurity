@@ -6,7 +6,7 @@ const coverStyles = {
 
 export default function FeaturedResources({ items, lang, t, onSelectResource }) {
   return (
-    <section className="bg-uteh-lightGray px-6 py-[72px]">
+    <section id="tai-nguyen-tieu-diem" className="bg-uteh-lightGray px-6 py-[72px]">
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-6 md:grid-cols-3">
         {items.map((item) => {
           const title = lang === 'en' && item.title_en ? item.title_en : item.title_vi;
@@ -19,27 +19,44 @@ export default function FeaturedResources({ items, lang, t, onSelectResource }) 
               key={item.id}
               type="button"
               onClick={() => onSelectResource(item)}
-              className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-uteh-border bg-white text-left text-uteh-dark transition hover:-translate-y-0.5 hover:border-uteh-red hover:shadow-md"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-uteh-border bg-white text-left text-uteh-dark shadow-sm transition duration-300 hover:-translate-y-1 hover:border-uteh-red hover:shadow-[0_18px_40px_rgba(11,11,13,0.12)]"
             >
-              <div className={`flex h-[185px] w-full items-center justify-center overflow-hidden text-center text-[13px] font-semibold ${coverClass}`}>
+              <div
+                className={`relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden text-center text-[13px] font-semibold ${coverClass}`}
+              >
                 {item.cover_image ? (
-                  <img
-                    src={item.cover_image}
-                    alt={title}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
+                  <>
+                    <img
+                      src={item.cover_image}
+                      alt={title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                  </>
                 ) : (
                   <span className="px-6">{catLabel} · UTEH</span>
                 )}
-              </div>
-              <div className="flex flex-1 flex-col gap-2.5 p-[22px]">
-                <span className="text-xs font-bold uppercase tracking-[0.06em] text-uteh-red">
+                <span className="absolute bottom-3 left-3 rounded-full bg-uteh-red px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-white shadow">
                   {catLabel}
                 </span>
-                <strong className="flex-1 text-[19px] leading-[1.35]">{title}</strong>
-                <span className="text-[15px] font-bold text-uteh-red">{ctaLabel}</span>
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-[22px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.06em] text-uteh-red">
+                    {catLabel}
+                  </span>
+                  {item.published_at && (
+                    <span className="text-xs font-medium text-uteh-muted">{item.published_at}</span>
+                  )}
+                </div>
+                <strong className="flex-1 text-[19px] leading-[1.35] transition-colors group-hover:text-uteh-red">
+                  {title}
+                </strong>
+                <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-uteh-red">
+                  {ctaLabel}
+                </span>
               </div>
             </button>
           );

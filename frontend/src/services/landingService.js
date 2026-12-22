@@ -1,5 +1,4 @@
 import apiClient from './apiClient';
-import { getCustomerToken } from './authService';
 
 export async function getLandingData() {
   const { data } = await apiClient.get('/landing');
@@ -21,8 +20,11 @@ export async function searchAll(q) {
 }
 
 export async function submitPocRequest(payload) {
-  const token = getCustomerToken();
-  const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-  const { data } = await apiClient.post('/poc-requests', payload, config);
+  const { data } = await apiClient.post('/poc-requests', payload);
+  return data;
+}
+
+export async function submitContactMessage(payload) {
+  const { data } = await apiClient.post('/contact-messages', payload);
   return data;
 }

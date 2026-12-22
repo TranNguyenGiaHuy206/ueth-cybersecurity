@@ -73,6 +73,19 @@ class ApiEndpointsTest extends TestCase
         $invalidResponse->assertStatus(422)
             ->assertJsonValidationErrors(['consent_accepted']);
 
+        foreach (['abc', 'abc@', 'abc@domain', 'abc@domain.c', 'ab cd@domain.vn', 'abc..def@domain.vn'] as $badEmail) {
+            $badEmailResponse = $this->postJson('/api/poc-requests', [
+                'full_name' => 'Nguyễn Văn A',
+                'organization' => 'Bệnh viện A',
+                'email' => $badEmail,
+                'sector' => 'health',
+                'consent_accepted' => true,
+            ]);
+
+            $badEmailResponse->assertStatus(422)
+                ->assertJsonValidationErrors(['email']);
+        }
+
         $validResponse = $this->postJson('/api/poc-requests', [
             'full_name' => 'Nguyễn Văn A',
             'organization' => 'Bệnh viện A',

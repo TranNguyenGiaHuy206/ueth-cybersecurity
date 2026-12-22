@@ -52,6 +52,19 @@ const en = {
       'Tổng Công ty Điện lực Miền Nam': 'Southern Power Corp.',
     },
   },
+  banner: {
+    eyebrow: '2026 Flagship Solutions',
+    title: 'Healthcare Data Security & On-Premise AI-DMS for Public Safety',
+    subtitle:
+      'Combine Zero Trust healthcare protection (Netskope One) with a 100% internal AI document management & search platform — rapid deployment aligned with Vietnam compliance.',
+    ctaPrimary: 'Request Consultation & PoC',
+    ctaSecondary: 'Explore solutions →',
+    highlights: [
+      { value: '0', label: 'DLP False Positives (EDM)' },
+      { value: '100%', label: 'On-Premise Air-Gapped' },
+      { value: '-80%', label: 'Document Routing Wait Time' },
+    ],
+  },
   resources: {
     categories: {
       report: 'Report',
@@ -160,6 +173,8 @@ const en = {
     fullName: 'Full name',
     organization: 'Organization',
     email: 'Work email',
+    emailPlaceholder: 'name@organization.com',
+    emailValid: 'Valid email address.',
     sector: 'Sector of interest',
     consent: 'I agree to the processing of personal data in accordance with the Privacy Policy.',
     submit: 'Submit Request',
@@ -167,6 +182,15 @@ const en = {
     successDefault: 'Your request has been submitted successfully.',
     validationError: 'Please check the highlighted fields below.',
     networkError: 'Unable to reach the API server. Please try again later or contact our hotline.',
+    errors: {
+      fullNameRequired: 'Please enter your full name.',
+      organizationRequired: 'Please enter your organization.',
+      emailRequired: 'Please enter your work email.',
+      emailInvalid: 'Please enter a valid email address (e.g., name@organization.com).',
+      emailTooLong: 'Email address must not exceed 150 characters.',
+      sectorRequired: 'Please select a sector of interest.',
+      consentRequired: 'Please agree to the processing of personal data.',
+    },
     sectors: {
       police: 'Digital Public Safety',
       health: 'Digital Healthcare',

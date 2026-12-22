@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePocRequest;
 use App\Models\PocRequest;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
 class PocRequestController extends Controller
@@ -14,14 +13,7 @@ class PocRequestController extends Controller
     {
         $validated = $request->validated();
 
-        $userId = null;
-        if ($token = $request->bearerToken()) {
-            $user = User::query()->where('api_token', hash('sha256', $token))->first();
-            $userId = $user?->id;
-        }
-
         $pocRequest = PocRequest::create([
-            'user_id' => $userId,
             'full_name' => $validated['full_name'],
             'organization' => $validated['organization'],
             'email' => $validated['email'],
