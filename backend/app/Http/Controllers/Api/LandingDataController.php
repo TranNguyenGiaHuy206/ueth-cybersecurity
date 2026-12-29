@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Admin\AdminLayoutController;
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
 use App\Models\ResourceItem;
@@ -51,6 +52,7 @@ class LandingDataController extends Controller
             'testimonials' => $testimonials,
             'use_cases' => $useCases,
             'posts' => $posts,
+            'layout' => AdminLayoutController::getResolvedLayout(),
         ]);
     }
 }

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ContactReplyMail;
 use App\Models\ContactMessage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class AdminContactMessageController extends Controller
 {
@@ -45,6 +47,27 @@ class AdminContactMessageController extends Controller
 
         return response()->json([
             'message' => 'Đã cập nhật trạng thái tin nhắn liên hệ.',
+            'data' => $contactMessage,
+        ]);
+    }
+
+    public function reply(Request $request, ContactMessage $contactMessage): JsonResponse
+    {
+        $validated = $request->validate([
+            'reply_message' => ['required', 'string', 'min:5', 'max:3000'],
+        ], [
+            'reply_message.required' => 'Vui lòng nhập nội dung phản hồi.',
+            'reply_message.min' => 'Nội dung phản hồi cần ít nhất 5 ký tự.',
+        ]);
+
+        Mail::to($contactMessage->email)->send(
+            new ContactReplyMail($contactMessage, trim($validated['reply_message']))
+        );
+
+        $contactMessage->update(['status' => 'replied']);
+
+        return response()->json([
+            'message' => "Đã gửi phản hồi qua email tới {$contactMessage->email}.",
             'data' => $contactMessage,
         ]);
     }

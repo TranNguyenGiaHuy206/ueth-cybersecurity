@@ -101,6 +101,15 @@ export async function updatePocStatus(id, status) {
   return data;
 }
 
+export async function updatePocRequest(id, payload) {
+  const { data } = await apiClient.patch(
+    `/admin/poc-requests/${id}`,
+    payload,
+    authConfig()
+  );
+  return data;
+}
+
 export async function deletePocRequest(id) {
   const { data } = await apiClient.delete(`/admin/poc-requests/${id}`, authConfig());
   return data;
@@ -125,6 +134,15 @@ export async function updateContactStatus(id, status) {
 
 export async function deleteContactMessage(id) {
   const { data } = await apiClient.delete(`/admin/contact-messages/${id}`, authConfig());
+  return data;
+}
+
+export async function replyContactMessage(id, reply_message) {
+  const { data } = await apiClient.post(
+    `/admin/contact-messages/${id}/reply`,
+    { reply_message },
+    authConfig()
+  );
   return data;
 }
 
@@ -188,5 +206,40 @@ export async function uploadAdminImage(file) {
       'Content-Type': 'multipart/form-data',
     },
   });
+  return data;
+}
+
+export async function getAdminLayout() {
+  const { data } = await apiClient.get('/admin/layout', authConfig());
+  return data;
+}
+
+export async function saveAdminLayout(sections) {
+  const { data } = await apiClient.put('/admin/layout', { sections }, authConfig());
+  return data;
+}
+
+export async function resetAdminLayout() {
+  const { data } = await apiClient.post('/admin/layout/reset', {}, authConfig());
+  return data;
+}
+
+export async function getAdminUsers() {
+  const { data } = await apiClient.get('/admin/users', authConfig());
+  return data;
+}
+
+export async function createAdminUser(payload) {
+  const { data } = await apiClient.post('/admin/users', payload, authConfig());
+  return data;
+}
+
+export async function updateAdminUser(id, payload) {
+  const { data } = await apiClient.patch(`/admin/users/${id}`, payload, authConfig());
+  return data;
+}
+
+export async function deleteAdminUser(id) {
+  const { data } = await apiClient.delete(`/admin/users/${id}`, authConfig());
   return data;
 }

@@ -17,7 +17,7 @@ const en = {
     mainMenuAria: 'Main navigation',
     selectLangAria: 'Select language',
     langListAria: 'Languages',
-    bookDemo: 'Book a Demo',
+    bookDemo: 'Schedule',
     underAttack: 'Under Attack? 24/7 Response',
     featuredCalloutLabel: '2026 Featured Report',
     featuredCalloutTitle: 'Healthcare & Public Sector Cyber Landscape',
@@ -245,7 +245,7 @@ const en = {
   nextStep: {
     title: 'Ready to Start Your Digital Transformation Journey?',
     contact: 'Contact Us',
-    bookDemo: 'Book a Demo',
+    bookDemo: 'Schedule',
   },
   search: {
     title: 'Search Solutions & Resources',

@@ -105,7 +105,7 @@ export default function HeroSection({ settings, lang, t, onOpenVideo }) {
 
             <div className="mt-1 flex flex-wrap items-center gap-3.5">
               <a
-                href="#demo"
+                href="/dang-ky-tu-van"
                 className="rounded-full bg-uteh-red px-7 py-3.5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(215,25,32,0.38)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#b8141a]"
               >
                 {t.hero.ctaConsult}
@@ -118,7 +118,7 @@ export default function HeroSection({ settings, lang, t, onOpenVideo }) {
                 {t.hero.ctaProfile}
               </a>
               <a
-                href="#demo"
+                href="/dang-ky-tu-van"
                 className="px-2 py-3 text-[15px] font-bold text-zinc-300 transition hover:text-white"
               >
                 {t.hero.ctaDemo}

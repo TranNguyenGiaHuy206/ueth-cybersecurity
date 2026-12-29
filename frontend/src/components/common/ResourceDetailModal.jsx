@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import ImageWatermark from './ImageWatermark';
 
 const categoryHighlights = {
   report: {
@@ -250,12 +251,17 @@ function RichArticleContent({ content }) {
 
 export default function ResourceDetailModal({ resource, onClose, onRequestDemo, lang, t }) {
   useEffect(() => {
-    if (!resource) return;
+    if (!resource) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [resource, onClose]);
 
   if (!resource) return null;
@@ -271,92 +277,134 @@ export default function ResourceDetailModal({ resource, onClose, onRequestDemo, 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 overflow-y-auto bg-white text-uteh-dark"
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={onClose}
     >
-      <div
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-uteh-border bg-white text-uteh-dark shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-uteh-border bg-uteh-dark px-6 py-5 text-white">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-full bg-uteh-red px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
-                {catLabel}
-              </span>
-              {resource.published_at && (
-                <span className="text-xs text-zinc-400">
-                  {isEn ? 'Published:' : 'Ngày phát hành:'} {resource.published_at}
-                </span>
-              )}
-            </div>
-            <h3 className="mt-2 text-xl font-extrabold leading-snug">{title}</h3>
-          </div>
+      {/* Sticky full-width top reading bar */}
+      <div className="sticky top-0 z-20 border-b border-uteh-border bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <button
             type="button"
             onClick={onClose}
-            aria-label={isEn ? 'Close' : 'Đóng'}
-            title={isEn ? 'Close' : 'Đóng'}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#3F3F46] text-zinc-300 transition hover:bg-uteh-darkSurface hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-uteh-border bg-white px-4 py-2 text-sm font-bold text-uteh-dark transition hover:border-uteh-dark hover:bg-uteh-lightGray"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
+            <span>{isEn ? 'Back' : 'Quay lại'}</span>
+          </button>
+
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-2.5 md:flex">
+            <span className="shrink-0 rounded-full bg-uteh-red px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+              {catLabel}
+            </span>
+            <span className="truncate text-sm font-bold text-uteh-dark">{title}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onRequestDemo();
+            }}
+            className="shrink-0 rounded-full bg-uteh-red px-5 py-2 text-xs font-bold text-white transition hover:bg-[#b8141a] sm:text-sm"
+          >
+            {isEn ? 'Schedule →' : 'Đăng ký tư vấn →'}
           </button>
         </div>
+      </div>
 
-        <div className="overflow-y-auto p-6">
+      {/* Full-width dark editorial hero */}
+      <header className="relative overflow-hidden bg-uteh-dark text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-uteh-red/20 blur-3xl"
+        />
+        <div className="relative mx-auto max-w-[1040px] px-5 py-12 sm:px-8 sm:py-16">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-uteh-red px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
+              {catLabel}
+            </span>
+            {resource.published_at && (
+              <span className="text-sm text-zinc-400">
+                {isEn ? 'Published:' : 'Ngày phát hành:'} {resource.published_at}
+              </span>
+            )}
+          </div>
+          <h1 className="mt-4 m-0 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] text-white sm:text-[42px]">
+            {title}
+          </h1>
+
           {resource.cover_image && (
-            <div className="mb-5 overflow-hidden rounded-xl border border-uteh-border">
+            <div className="relative mt-8 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
               <img
                 src={resource.cover_image}
                 alt={title}
-                className="aspect-[16/9] w-full object-cover"
+                className="aspect-[16/9] max-h-[480px] w-full object-cover"
               />
+              {resource.cover_image.includes('/images/real/') && <ImageWatermark />}
             </div>
           )}
+        </div>
+      </header>
 
-          <div className="mb-5">
-            <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-uteh-red">
-              {isEn ? 'Article / Document Content' : 'Nội dung bài viết / tài liệu'}
-            </h4>
-            {customContent && customContent.trim() ? (
-              <RichArticleContent content={customContent} />
-            ) : (
-              <ul className="space-y-2.5 text-sm leading-relaxed text-zinc-700">
-                {highlights.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+      {/* Spacious full-page article body */}
+      <article className="mx-auto max-w-[960px] px-5 py-12 sm:px-8 sm:py-16">
+        <div className="mb-10">
+          <h2 className="mb-5 text-xs font-bold uppercase tracking-[0.1em] text-uteh-red">
+            {isEn ? 'Article / Document Content' : 'Nội dung bài viết / tài liệu'}
+          </h2>
+          {customContent && customContent.trim() ? (
+            <RichArticleContent content={customContent} />
+          ) : (
+            <ul className="space-y-3 text-base leading-relaxed text-zinc-700">
+              {highlights.map((point) => (
+                <li key={point} className="flex items-start gap-2.5">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-uteh-red" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Full-width bottom CTA box */}
+        <div className="rounded-2xl border border-uteh-border bg-uteh-lightGray p-7 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div className="max-w-[560px]">
+            <h3 className="m-0 text-lg font-extrabold text-uteh-dark">
+              {isEn
+                ? 'Need the full PDF report or a tailored briefing?'
+                : 'Cần bản PDF đầy đủ hoặc buổi trình bày riêng theo đơn vị?'}
+            </h3>
+            <p className="mt-1.5 m-0 text-sm leading-relaxed text-uteh-muted">
+              {isEn
+                ? 'Register for a consultation and our team will deliver the complete package.'
+                : 'Đăng ký tư vấn để đội ngũ chuyên gia UTEH gửi trọn bộ tài liệu và hỗ trợ khảo sát PoC.'}
+            </p>
           </div>
-
-          <div className="rounded-xl border border-uteh-border bg-uteh-lightGray p-4 text-xs leading-relaxed text-uteh-muted">
-            {isEn
-              ? 'Need the full PDF report or a tailored briefing for your organization? Register for a consultation and our team will deliver the complete package.'
-              : 'Cần bản PDF đầy đủ hoặc buổi trình bày riêng theo hiện trạng đơn vị? Hãy đăng ký tư vấn để đội ngũ chuyên gia UTEH gửi trọn bộ tài liệu.'}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+          <div className="mt-5 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-uteh-border bg-white px-5 py-3 text-sm font-bold text-uteh-dark transition hover:border-uteh-dark"
+            >
+              {isEn ? '← Back' : '← Quay lại'}
+            </button>
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onRequestDemo();
               }}
-              className="rounded-full bg-uteh-red px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#b8141a]"
+              className="rounded-full bg-uteh-red px-6 py-3 text-sm font-bold text-white transition hover:bg-[#b8141a]"
             >
               {isEn ? 'Request full document & consultation →' : 'Nhận tài liệu đầy đủ & tư vấn →'}
             </button>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   );
 }

@@ -9,7 +9,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminTokenAuth
 {
-    public function handle(Request $request, Closure $next): Response
+    public const STAFF_ROLES = ['admin', 'editor', 'support'];
+
+    public const ROLE_PERMISSIONS = [
+        'admin' => ['overview', 'poc', 'contacts', 'resources', 'partners', 'layout', 'rbac', 'settings'],
+        'editor' => ['overview', 'resources', 'partners', 'layout'],
+        'support' => ['overview', 'poc', 'contacts'],
+    ];
+
+    public function handle(Request $request, Closure $next, string ...$allowedRoles): Response
     {
         $token = $request->bearerToken();
 
@@ -25,8 +33,14 @@ class AdminTokenAuth
             return response()->json(['message' => 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.'], 401);
         }
 
-        if ($user->role !== 'admin') {
+        if (! in_array($user->role, self::STAFF_ROLES, true)) {
             return response()->json(['message' => 'Tài khoản không có quyền quản trị.'], 403);
+        }
+
+        if (! empty($allowedRoles) && ! in_array($user->role, $allowedRoles, true)) {
+            return response()->json([
+                'message' => 'Vai trò của bạn không có quyền thực hiện thao tác này.',
+            ], 403);
         }
 
         $request->setUserResolver(fn () => $user);

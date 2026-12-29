@@ -6,7 +6,7 @@ export default function AnnouncementBar({ text, ctaLabel, underAttackLabel, onOp
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-uteh-red" />
           <span>{text}</span>
           <a
-            href="#tai-nguyen"
+            href="/tai-nguyen"
             className="font-bold text-white underline hover:text-uteh-redLight"
           >
             {ctaLabel}

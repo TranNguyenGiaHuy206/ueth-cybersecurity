@@ -42,9 +42,9 @@ export default function ContactPage({
 
   const officeAddress = isEn
     ? t.footer.officeAddress
-    : settings?.office_address || t.footer.officeAddress;
-  const hotline = settings?.hotline || '1900 636 888';
-  const emailContact = settings?.contact_email || 'lienhe@uteh.vn';
+    : settings?.office_address || '';
+  const hotline = settings?.hotline || '';
+  const emailContact = settings?.contact_email || '';
 
   const subjects = [
     { value: 'pricing', label: isEn ? 'Pricing & Quotation' : 'Báo giá giải pháp' },
@@ -469,14 +469,15 @@ export default function ContactPage({
               <div className="overflow-hidden rounded-2xl border border-uteh-border bg-uteh-lightGray shadow-sm">
                 <iframe
                   title={isEn ? 'UTEH Office Map' : 'Bản đồ văn phòng UTEH'}
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=105.7805%2C21.0245%2C105.8045%2C21.0415&layer=mapnik&marker=21.033%2C105.7925"
+                  src={`https://maps.google.com/maps?q=21.033,105.7925&z=15&hl=${isEn ? 'en' : 'vi'}&output=embed`}
                   className="h-[340px] w-full border-0"
                   loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
                 <div className="flex items-center justify-between gap-3 bg-white px-5 py-3.5 text-xs">
                   <span className="font-semibold text-uteh-dark">{officeAddress}</span>
                   <a
-                    href="https://www.openstreetmap.org/?mlat=21.033&mlon=105.7925#map=15/21.033/105.7925"
+                    href="https://www.google.com/maps?q=21.033,105.7925"
                     target="_blank"
                     rel="noreferrer"
                     className="shrink-0 font-bold text-uteh-red hover:underline"

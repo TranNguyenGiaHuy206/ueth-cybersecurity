@@ -171,13 +171,13 @@ export default function ArchitectureSection({ lang, t }) {
 
             <div className="flex flex-col gap-2.5 border-t border-white/10 pt-5">
               <a
-                href="#demo"
+                href="/dang-ky-tu-van"
                 className="rounded-full bg-uteh-red px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#b8141a]"
               >
                 {t.architecture.btnSchedule}
               </a>
               <a
-                href="#dich-vu"
+                href="/dich-vu"
                 className="rounded-full border border-white/20 px-5 py-2.5 text-center text-sm font-semibold text-zinc-200 transition hover:border-white hover:text-white"
               >
                 {t.architecture.btnDetail}

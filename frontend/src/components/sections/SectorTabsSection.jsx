@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sectorTabs } from '../../data/sectorTabsData';
+import ImageWatermark from '../common/ImageWatermark';
 
 function SectorVisualPreview({ sectorId, lang }) {
   const [socTick, setSocTick] = useState(0);
@@ -82,6 +83,7 @@ function SectorVisualPreview({ sectorId, lang }) {
             alt={isEn ? 'Doctors reviewing digital EMR in smart hospital' : 'Bác sĩ sử dụng bệnh án điện tử tại bệnh viện thông minh'}
             className="h-full w-full object-cover"
           />
+          <ImageWatermark position="top-left" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
           <div className="absolute inset-x-4 bottom-3 flex flex-wrap gap-2 text-[11px] font-semibold text-white">
             {systems.map((sys) => (
@@ -161,6 +163,7 @@ function SectorVisualPreview({ sectorId, lang }) {
           alt={isEn ? 'Cybersecurity analysts monitoring 24/7 SOC' : 'Kỹ sư an ninh mạng trực chiến SOC 24/7'}
           className="h-full w-full object-cover"
         />
+        <ImageWatermark position="top-left" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
         <div className="absolute inset-x-3 bottom-3 flex flex-col gap-1.5">
           {events.slice(0, 2).map((ev) => (
@@ -247,7 +250,7 @@ export default function SectorTabsSection({ lang, t }) {
               </p>
             ))}
             <a
-              href="#demo"
+              href="/dang-ky-tu-van"
               className="self-start rounded-full bg-uteh-dark px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-uteh-red"
             >
               {lang === 'en' ? current.ctaEn : current.ctaVi}

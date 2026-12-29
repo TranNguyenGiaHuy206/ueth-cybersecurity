@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import UtehLogo from '../components/common/UtehLogo';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import AdminLogin from './AdminLogin';
+import LayoutManagerTab from './LayoutManagerTab';
+import RbacUsersTab from './RbacUsersTab';
 import {
   adminLogout,
   adminMe,
@@ -20,11 +22,13 @@ import {
   getCachedAdminStats,
   getCachedAdminUser,
   getStoredToken,
+  replyContactMessage,
   setStoredToken,
   updateAdminPartner,
   updateAdminResource,
   updateAdminSettings,
   updateContactStatus,
+  updatePocRequest,
   updatePocStatus,
   uploadAdminImage,
 } from '../services/adminService';
@@ -110,14 +114,34 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     () => Boolean(getStoredToken() && !getCachedAdminUser())
   );
   const [activeTab, setActiveTab] = useState('overview');
+  const [openGroups, setOpenGroups] = useState({
+    leads: true,
+    content: true,
+    system: true,
+  });
   const [toast, setToast] = useState('');
 
   // Data states
   const [stats, setStats] = useState(() => (getStoredToken() ? getCachedAdminStats() : null));
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState('');
+  const skipInitialOverviewRef = useRef(false);
   const [pocList, setPocList] = useState([]);
   const [pocFilter, setPocFilter] = useState({ status: '', sector: '', q: '' });
+  const [pocNoteTarget, setPocNoteTarget] = useState(null);
+  const [pocNoteForm, setPocNoteForm] = useState({
+    status: 'new',
+    assigned_to: '',
+    scheduled_at: '',
+    consultation_note: '',
+  });
+  const [pocNoteSaving, setPocNoteSaving] = useState(false);
   const [contactList, setContactList] = useState([]);
   const [contactFilter, setContactFilter] = useState({ status: '', subject: '', q: '' });
+  const [replyTarget, setReplyTarget] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [replySending, setReplySending] = useState(false);
+  const [replyError, setReplyError] = useState('');
   const [resources, setResources] = useState([]);
   const [resourceForm, setResourceForm] = useState(emptyResourceForm);
   const [showResourceForm, setShowResourceForm] = useState(false);
@@ -148,6 +172,9 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     }
 
     let cancelled = false;
+    skipInitialOverviewRef.current = true;
+    setStatsLoading(true);
+    setStatsError('');
     Promise.all([
       adminMe()
         .then((res) => {
@@ -165,9 +192,14 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         .then((res) => {
           if (!cancelled && res) setStats(res);
         })
-        .catch(() => {}),
+        .catch(() => {
+          if (!cancelled) setStatsError('Không tải được số liệu tổng quan.');
+        }),
     ]).finally(() => {
-      if (!cancelled) setCheckingAuth(false);
+      if (!cancelled) {
+        setCheckingAuth(false);
+        setStatsLoading(false);
+      }
     });
 
     return () => {
@@ -176,8 +208,16 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   }, []);
 
   const loadOverview = useCallback(async () => {
-    const res = await getAdminStats();
-    setStats(res);
+    setStatsLoading(true);
+    setStatsError('');
+    try {
+      const res = await getAdminStats();
+      setStats(res);
+    } catch {
+      setStatsError('Không tải được số liệu tổng quan.');
+    } finally {
+      setStatsLoading(false);
+    }
   }, []);
 
   const loadPoc = useCallback(async () => {
@@ -214,13 +254,12 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   }, []);
 
   const userId = user?.id;
-  const didMountOverviewRef = useRef(false);
 
   useEffect(() => {
     if (!userId) return;
     if (activeTab === 'overview') {
-      if (!didMountOverviewRef.current) {
-        didMountOverviewRef.current = true;
+      if (skipInitialOverviewRef.current) {
+        skipInitialOverviewRef.current = false;
         return;
       }
       loadOverview();
@@ -235,6 +274,9 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const handleLogout = async () => {
     await adminLogout();
     localStorage.removeItem('uteh_customer_token');
+    skipInitialOverviewRef.current = false;
+    setStats(null);
+    setStatsError('');
     setUser(null);
     onAdminLogout?.();
   };
@@ -259,6 +301,36 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     });
   };
 
+  const handleOpenPocNote = (item) => {
+    setPocNoteTarget(item);
+    setPocNoteForm({
+      status: item.status || 'new',
+      assigned_to: item.assigned_to || '',
+      scheduled_at: item.scheduled_at ? String(item.scheduled_at).slice(0, 16) : '',
+      consultation_note: item.consultation_note || '',
+    });
+  };
+
+  const handleSavePocNote = async (e) => {
+    e.preventDefault();
+    if (!pocNoteTarget) return;
+    setPocNoteSaving(true);
+    try {
+      await updatePocRequest(pocNoteTarget.id, {
+        status: pocNoteForm.status,
+        assigned_to: pocNoteForm.assigned_to.trim() || null,
+        scheduled_at: pocNoteForm.scheduled_at || null,
+        consultation_note: pocNoteForm.consultation_note.trim() || null,
+      });
+      showToast('Đã lưu ghi chú tư vấn & lịch hẹn.');
+      setPocNoteTarget(null);
+      await loadPoc();
+      if (stats) loadOverview();
+    } finally {
+      setPocNoteSaving(false);
+    }
+  };
+
   const handleContactStatusChange = async (id, status) => {
     await updateContactStatus(id, status);
     showToast('Đã cập nhật trạng thái tin nhắn liên hệ.');
@@ -277,6 +349,39 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         await loadContacts();
       },
     });
+  };
+
+  const handleOpenReply = (item) => {
+    setReplyTarget(item);
+    setReplyText('');
+    setReplyError('');
+  };
+
+  const handleSendReply = async (e) => {
+    e.preventDefault();
+    if (!replyTarget) return;
+    if (replyText.trim().length < 5) {
+      setReplyError('Vui lòng nhập nội dung phản hồi ít nhất 5 ký tự.');
+      return;
+    }
+    setReplySending(true);
+    setReplyError('');
+    try {
+      const res = await replyContactMessage(replyTarget.id, replyText.trim());
+      showToast(res.message || 'Đã gửi phản hồi qua email.');
+      setReplyTarget(null);
+      setReplyText('');
+      await loadContacts();
+      if (stats) loadOverview();
+    } catch (err) {
+      setReplyError(
+        err.response?.data?.errors?.reply_message?.[0] ||
+          err.response?.data?.message ||
+          'Gửi email phản hồi thất bại. Kiểm tra cấu hình Mailtrap/SMTP.'
+      );
+    } finally {
+      setReplySending(false);
+    }
   };
 
   const handleSaveResource = async (e) => {
@@ -413,14 +518,59 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     );
   }
 
-  const navTabs = [
-    { id: 'overview', label: 'Tổng quan' },
-    { id: 'poc', label: 'Đơn tư vấn & PoC' },
-    { id: 'contacts', label: 'Tin nhắn liên hệ' },
-    { id: 'resources', label: 'Tài nguyên & Tin tức' },
-    { id: 'partners', label: 'Khách hàng & Đối tác' },
-    { id: 'settings', label: 'Cấu hình trang' },
+  const roleLabels = {
+    admin: 'Super Admin',
+    editor: 'Biên tập viên',
+    support: 'CSKH / Tư vấn',
+  };
+
+  const defaultPermissionsByRole = {
+    admin: ['overview', 'poc', 'contacts', 'resources', 'partners', 'layout', 'rbac', 'settings'],
+    editor: ['overview', 'resources', 'partners', 'layout'],
+    support: ['overview', 'poc', 'contacts'],
+  };
+
+  const allowedPermissions =
+    Array.isArray(user.permissions) && user.permissions.length > 0
+      ? user.permissions
+      : defaultPermissionsByRole[user.role] || ['overview'];
+
+  const navGroups = [
+    {
+      id: 'leads',
+      label: 'Khách hàng & Tư vấn',
+      items: [
+        { id: 'poc', label: 'Đơn tư vấn & PoC' },
+        { id: 'contacts', label: 'Tin nhắn liên hệ' },
+      ].filter((item) => allowedPermissions.includes(item.id)),
+    },
+    {
+      id: 'content',
+      label: 'Nội dung Website',
+      items: [
+        { id: 'resources', label: 'Tài nguyên & Tin tức' },
+        { id: 'partners', label: 'Khách hàng & Đối tác' },
+        { id: 'layout', label: 'Bố cục trang chủ' },
+      ].filter((item) => allowedPermissions.includes(item.id)),
+    },
+    {
+      id: 'system',
+      label: 'Hệ thống',
+      items: [
+        { id: 'rbac', label: 'Phân quyền (RBAC)' },
+        { id: 'settings', label: 'Cấu hình trang' },
+      ].filter((item) => allowedPermissions.includes(item.id)),
+    },
+  ].filter((g) => g.items.length > 0);
+
+  const flatTabs = [
+    ...(allowedPermissions.includes('overview') ? [{ id: 'overview', label: 'Tổng quan' }] : []),
+    ...navGroups.flatMap((g) => g.items),
   ];
+
+  const toggleGroup = (groupId) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
 
   const totalBySector =
     (stats?.by_sector?.police || 0) +
@@ -430,21 +580,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   return (
     <div className="flex min-h-screen flex-col bg-uteh-lightGray text-uteh-dark lg:flex-row">
       {/* Sidebar */}
-      <aside className="flex w-full flex-col justify-between bg-uteh-dark p-6 text-white lg:w-64 lg:shrink-0">
+      <aside className="flex w-full flex-col justify-between bg-uteh-dark p-5 text-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto">
         <div>
-          <div className="mb-8 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between px-1">
             <UtehLogo dark />
           </div>
 
-          <nav className="flex flex-row gap-1.5 overflow-x-auto lg:flex-col">
-            {navTabs.map((tab) => {
+          {/* Mobile: flat scrollable row */}
+          <nav className="flex flex-row gap-1.5 overflow-x-auto pb-1 lg:hidden">
+            {flatTabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition ${
+                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     active
                       ? 'bg-uteh-red text-white'
                       : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
@@ -455,11 +606,87 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
               );
             })}
           </nav>
+
+          {/* Desktop: grouped collapsible menu */}
+          <nav className="hidden flex-col gap-2 lg:flex">
+            {allowedPermissions.includes('overview') && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('overview')}
+                className={`w-full rounded-xl px-3.5 py-2.5 text-left text-sm font-bold transition ${
+                  activeTab === 'overview'
+                    ? 'bg-uteh-red text-white'
+                    : 'text-zinc-200 hover:bg-uteh-darkCard hover:text-white'
+                }`}
+              >
+                Tổng quan
+              </button>
+            )}
+
+            {navGroups.map((group) => {
+              const isOpen = Boolean(openGroups[group.id]);
+              const hasActiveChild = group.items.some((i) => i.id === activeTab);
+              return (
+                <div key={group.id} className="mt-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2 text-left text-[11px] font-bold uppercase tracking-[0.08em] transition ${
+                      hasActiveChild ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <span>{group.label}</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+
+                  {isOpen && (
+                    <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-white/10 pl-3">
+                      {group.items.map((item) => {
+                        const active = activeTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setActiveTab(item.id)}
+                            className={`w-full rounded-lg px-3 py-2 text-left text-[13.5px] font-semibold transition ${
+                              active
+                                ? 'bg-uteh-red text-white shadow-sm'
+                                : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-[#2A2A2E] pt-5 text-xs">
           <div className="text-zinc-400">
             Đăng nhập: <strong className="text-white">{user.email}</strong>
+          </div>
+          <div>
+            <span className="inline-block rounded-full bg-uteh-red/20 px-2.5 py-0.5 text-[11px] font-bold text-[#FCA5A5]">
+              {roleLabels[user.role] || user.role}
+            </span>
           </div>
           <button
             type="button"
@@ -479,7 +706,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 lg:p-10">
+      <main className="min-w-0 flex-1 overflow-x-hidden p-6 lg:p-10">
         {toast && (
           <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
             {toast}
@@ -487,37 +714,88 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         )}
 
         {/* TAB 1: OVERVIEW */}
-        {activeTab === 'overview' && (
-          <div className="flex flex-col gap-6">
-            <h1 className="text-2xl font-extrabold">Tổng quan hệ thống UTEH</h1>
+        {activeTab === 'overview' && (() => {
+          const canSeeLeads = allowedPermissions.includes('poc');
+          const canSeeContent = allowedPermissions.includes('resources');
+          const gridCols = canSeeLeads ? 'lg:grid-cols-4' : 'lg:grid-cols-2';
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-uteh-border bg-white p-5">
-                <span className="text-xs font-bold uppercase text-uteh-muted">Tổng đơn PoC</span>
-                <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
-                  {stats?.total_poc ?? 0}
-                </div>
+          return (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-extrabold">Tổng quan hệ thống UTEH</h1>
+                <p className="mt-0.5 text-xs font-medium text-uteh-muted">
+                  Dữ liệu hiển thị theo quyền: <strong>{roleLabels[user.role] || user.role}</strong>
+                </p>
               </div>
-              <div className="rounded-2xl border border-uteh-border bg-white p-5">
-                <span className="text-xs font-bold uppercase text-uteh-red">Đơn mới chưa xử lý</span>
-                <div className="mt-2 text-3xl font-extrabold text-uteh-red">
-                  {stats?.new_poc ?? 0}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-uteh-border bg-white p-5">
-                <span className="text-xs font-bold uppercase text-uteh-muted">Tài nguyên & Tin tức</span>
-                <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
-                  {stats?.total_resources ?? 0}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-uteh-border bg-white p-5">
-                <span className="text-xs font-bold uppercase text-uteh-muted">Khách hàng & Đối tác</span>
-                <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
-                  {stats?.total_partners ?? 0}
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={loadOverview}
+                disabled={statsLoading}
+                className="rounded-lg border border-uteh-border bg-white px-3.5 py-2 text-xs font-bold text-uteh-dark transition hover:border-uteh-dark disabled:opacity-60"
+              >
+                {statsLoading ? 'Đang tải...' : '↻ Làm mới'}
+              </button>
             </div>
 
+            {statsError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-uteh-red">
+                {statsError}
+              </div>
+            )}
+
+            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${gridCols}`}>
+              {canSeeLeads && (
+                <>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-muted">Tổng đơn PoC</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
+                      {stats ? (stats.total_poc ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-red">Đơn mới chưa xử lý</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-red">
+                      {stats ? (stats.new_poc ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                </>
+              )}
+              {canSeeLeads && !canSeeContent && (
+                <>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-muted">Tổng tin liên hệ</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
+                      {stats ? (stats.total_contacts ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-red">Liên hệ mới</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-red">
+                      {stats ? (stats.new_contacts ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                </>
+              )}
+              {canSeeContent && (
+                <>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-muted">Tài nguyên & Tin tức</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
+                      {stats ? (stats.total_resources ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-uteh-border bg-white p-5">
+                    <span className="text-xs font-bold uppercase text-uteh-muted">Khách hàng & Đối tác</span>
+                    <div className="mt-2 text-3xl font-extrabold text-uteh-dark">
+                      {stats ? (stats.total_partners ?? 0) : statsLoading ? '…' : 0}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {canSeeLeads && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-uteh-border bg-white p-6">
                 <h2 className="mb-4 text-base font-bold">Phân bổ đơn PoC theo lĩnh vực</h2>
@@ -581,8 +859,42 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                 )}
               </div>
             </div>
+            )}
+
+            {canSeeContent && !canSeeLeads && (
+              <div className="rounded-2xl border border-uteh-border bg-white p-6">
+                <h2 className="text-base font-bold">Lối tắt biên tập</h2>
+                <p className="mt-1 text-sm text-uteh-muted">
+                  Tài khoản Biên tập viên chỉ xem và quản lý nội dung công khai, không truy cập dữ liệu khách hàng.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('resources')}
+                    className="rounded-xl bg-uteh-red px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#b8141a]"
+                  >
+                    Quản lý Tài nguyên & Tin tức →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('partners')}
+                    className="rounded-xl border border-uteh-border bg-white px-4 py-2.5 text-xs font-bold text-uteh-dark transition hover:border-uteh-dark"
+                  >
+                    Quản lý Đối tác →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('layout')}
+                    className="rounded-xl border border-uteh-border bg-white px-4 py-2.5 text-xs font-bold text-uteh-dark transition hover:border-uteh-dark"
+                  >
+                    Chỉnh Bố cục trang chủ →
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 2: POC REQUESTS */}
         {activeTab === 'poc' && (
@@ -628,22 +940,49 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                     <th className="px-4 py-3">Khách hàng</th>
                     <th className="px-4 py-3">Đơn vị</th>
                     <th className="px-4 py-3">Lĩnh vực</th>
+                    <th className="px-4 py-3">Phụ trách &amp; Ghi chú</th>
                     <th className="px-4 py-3">Trạng thái</th>
                     <th className="px-4 py-3 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-uteh-border">
                   {pocList.map((item) => (
-                    <tr key={item.id} className="hover:bg-zinc-50">
+                    <tr key={item.id} className="align-top hover:bg-zinc-50">
                       <td className="px-4 py-3">
                         <div className="font-semibold">{item.full_name}</div>
                         <div className="text-xs text-uteh-muted">{item.email}</div>
                       </td>
                       <td className="px-4 py-3">{item.organization}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded-full bg-uteh-lightGray px-2.5 py-1 text-xs font-semibold">
+                        <span className="inline-block whitespace-nowrap rounded-full bg-uteh-lightGray px-2.5 py-1 text-xs font-semibold">
                           {sectorLabels[item.sector] || item.sector}
                         </span>
+                      </td>
+                      <td className="max-w-[240px] px-4 py-3 text-xs">
+                        {item.assigned_to ? (
+                          <div className="font-semibold text-uteh-dark">
+                            Phụ trách: {item.assigned_to}
+                          </div>
+                        ) : null}
+                        {item.scheduled_at ? (
+                          <div className="text-emerald-700 font-medium">
+                            Hẹn: {new Date(item.scheduled_at).toLocaleString('vi-VN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              day: '2-digit',
+                              month: '2-digit',
+                              year: 'numeric',
+                            })}
+                          </div>
+                        ) : null}
+                        {item.consultation_note ? (
+                          <div className="mt-0.5 line-clamp-2 text-uteh-muted">
+                            {item.consultation_note}
+                          </div>
+                        ) : null}
+                        {!item.assigned_to && !item.scheduled_at && !item.consultation_note && (
+                          <span className="italic text-zinc-400">Chưa có ghi chú</span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <select
@@ -659,19 +998,28 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                         </select>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePoc(item)}
-                          className="text-xs font-bold text-uteh-red hover:underline"
-                        >
-                          Xóa
-                        </button>
+                        <div className="inline-flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPocNote(item)}
+                            className="whitespace-nowrap rounded-lg bg-uteh-dark px-3 py-1.5 text-xs font-bold text-white transition hover:bg-uteh-red"
+                          >
+                            Ghi chú
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePoc(item)}
+                            className="text-xs font-bold text-uteh-red hover:underline"
+                          >
+                            Xóa
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
                   {pocList.length === 0 && (
                     <tr>
-                      <td colSpan="5" className="px-4 py-8 text-center text-uteh-muted">
+                      <td colSpan="6" className="px-4 py-8 text-center text-uteh-muted">
                         Không có đơn đăng ký PoC nào khớp bộ lọc.
                       </td>
                     </tr>
@@ -764,13 +1112,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                         </select>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteContact(item)}
-                          className="text-xs font-bold text-uteh-red hover:underline"
-                        >
-                          Xóa
-                        </button>
+                        <div className="inline-flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenReply(item)}
+                            className="rounded-lg bg-uteh-dark px-3 py-1.5 text-xs font-bold text-white transition hover:bg-uteh-red"
+                          >
+                            Trả lời
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteContact(item)}
+                            className="text-xs font-bold text-uteh-red hover:underline"
+                          >
+                            Xóa
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1181,8 +1538,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
           </div>
         )}
 
+        {/* TAB: LAYOUT MANAGER */}
+        {activeTab === 'layout' && allowedPermissions.includes('layout') && (
+          <LayoutManagerTab showToast={showToast} />
+        )}
+
+        {/* TAB: RBAC & STAFF ACCOUNTS */}
+        {activeTab === 'rbac' && allowedPermissions.includes('rbac') && (
+          <RbacUsersTab
+            currentUser={user}
+            showToast={showToast}
+            onRequestConfirm={setConfirmState}
+          />
+        )}
+
         {/* TAB 5: SITE SETTINGS */}
-        {activeTab === 'settings' && (
+        {activeTab === 'settings' && allowedPermissions.includes('settings') && (
           <div className="flex flex-col gap-5">
             <h1 className="text-2xl font-extrabold">Cấu hình thông tin trang chủ</h1>
 
@@ -1217,6 +1588,190 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
           </div>
         )}
       </main>
+
+      {pocNoteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !pocNoteSaving && setPocNoteTarget(null)}
+        >
+          <div
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-uteh-border bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between bg-uteh-dark px-6 py-4 text-white">
+              <div>
+                <h3 className="m-0 text-base font-extrabold">Ghi chú tư vấn &amp; Lịch hẹn PoC</h3>
+                <p className="m-0 mt-0.5 text-xs text-zinc-300">
+                  {pocNoteTarget.full_name} · {pocNoteTarget.organization}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={pocNoteSaving}
+                onClick={() => setPocNoteTarget(null)}
+                className="rounded-lg border border-white/20 px-2.5 py-1 text-xs font-bold text-zinc-200 hover:bg-white/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePocNote} className="flex flex-col gap-4 p-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 text-xs font-bold text-uteh-dark">
+                  Người phụ trách
+                  <input
+                    type="text"
+                    placeholder="VD: Nguyễn Văn B (Kỹ sư)"
+                    value={pocNoteForm.assigned_to}
+                    onChange={(e) =>
+                      setPocNoteForm((p) => ({ ...p, assigned_to: e.target.value }))
+                    }
+                    className="h-10 rounded-xl border border-zinc-300 px-3 text-sm font-normal outline-none focus:border-uteh-red"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5 text-xs font-bold text-uteh-dark">
+                  Trạng thái xử lý
+                  <select
+                    value={pocNoteForm.status}
+                    onChange={(e) => setPocNoteForm((p) => ({ ...p, status: e.target.value }))}
+                    className="h-10 rounded-xl border border-zinc-300 bg-white px-3 text-sm font-normal outline-none focus:border-uteh-red"
+                  >
+                    {statusOptions.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className="flex flex-col gap-1.5 text-xs font-bold text-uteh-dark">
+                Lịch hẹn Demo / PoC
+                <input
+                  type="datetime-local"
+                  value={pocNoteForm.scheduled_at}
+                  onChange={(e) =>
+                    setPocNoteForm((p) => ({ ...p, scheduled_at: e.target.value }))
+                  }
+                  className="h-10 rounded-xl border border-zinc-300 px-3 text-sm font-normal outline-none focus:border-uteh-red"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5 text-xs font-bold text-uteh-dark">
+                Ghi chú tư vấn (kết quả gọi điện, quy mô, nhu cầu…)
+                <textarea
+                  rows={4}
+                  placeholder="VD: Đã gọi lúc 09:30, bệnh viện 300 giường, muốn demo Netskope One DLP & EDM qua Google Meet..."
+                  value={pocNoteForm.consultation_note}
+                  onChange={(e) =>
+                    setPocNoteForm((p) => ({ ...p, consultation_note: e.target.value }))
+                  }
+                  className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-uteh-red"
+                />
+              </label>
+
+              <div className="flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={pocNoteSaving}
+                  onClick={() => setPocNoteTarget(null)}
+                  className="rounded-full border border-uteh-border px-4 py-2 text-xs font-bold text-uteh-dark hover:bg-uteh-lightGray"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={pocNoteSaving}
+                  className="rounded-full bg-uteh-red px-5 py-2 text-xs font-bold text-white transition hover:bg-[#b8141a] disabled:opacity-60"
+                >
+                  {pocNoteSaving ? 'Đang lưu...' : 'Lưu ghi chú'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {replyTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !replySending && setReplyTarget(null)}
+        >
+          <div
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-uteh-border bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between bg-uteh-dark px-6 py-4 text-white">
+              <div>
+                <h3 className="m-0 text-base font-extrabold">Trả lời qua Email</h3>
+                <p className="m-0 mt-0.5 text-xs text-zinc-300">
+                  Tới: {replyTarget.full_name} ({replyTarget.email})
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={replySending}
+                onClick={() => setReplyTarget(null)}
+                className="rounded-lg border border-white/20 px-2.5 py-1 text-xs font-bold text-zinc-200 hover:bg-white/10"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSendReply} className="flex flex-col gap-4 p-6">
+              <div className="rounded-xl border-l-4 border-uteh-red bg-uteh-lightGray px-4 py-3 text-xs text-zinc-700">
+                <div className="mb-1 font-bold text-uteh-dark">
+                  Tin nhắn gốc ({contactSubjectLabels[replyTarget.subject] || replyTarget.subject}):
+                </div>
+                <div className="whitespace-pre-line">{replyTarget.message}</div>
+              </div>
+
+              <label className="flex flex-col gap-1.5 text-xs font-bold text-uteh-dark">
+                Nội dung phản hồi
+                <textarea
+                  rows={5}
+                  value={replyText}
+                  onChange={(e) => {
+                    setReplyText(e.target.value);
+                    if (replyError) setReplyError('');
+                  }}
+                  placeholder="Nhập nội dung trả lời khách hàng..."
+                  className="rounded-xl border border-zinc-300 px-3 py-2.5 text-sm font-normal outline-none focus:border-uteh-red"
+                />
+              </label>
+
+              {replyError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-uteh-red">
+                  {replyError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={replySending}
+                  onClick={() => setReplyTarget(null)}
+                  className="rounded-full border border-uteh-border px-4 py-2 text-xs font-bold text-uteh-dark hover:bg-uteh-lightGray"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={replySending || replyText.trim().length < 5}
+                  className="rounded-full bg-uteh-red px-5 py-2 text-xs font-bold text-white transition hover:bg-[#b8141a] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500"
+                >
+                  {replySending ? 'Đang gửi email...' : 'Gửi phản hồi qua email'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         isOpen={Boolean(confirmState)}

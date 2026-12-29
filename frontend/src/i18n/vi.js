@@ -17,7 +17,7 @@ const vi = {
     mainMenuAria: 'Menu chính',
     selectLangAria: 'Chọn ngôn ngữ',
     langListAria: 'Ngôn ngữ',
-    bookDemo: 'Đặt lịch demo',
+    bookDemo: 'Đặt lịch',
     underAttack: 'Bị tấn công? Ứng cứu 24/7',
     featuredCalloutLabel: 'Báo cáo tiêu điểm 2026',
     featuredCalloutTitle: 'Toàn cảnh An ninh mạng Khối Y tế & Công lập',
@@ -190,7 +190,7 @@ const vi = {
     title: 'Sẵn sàng bắt đầu hành trình chuyển đổi số?',
     contact: 'Liên hệ',
     officeAddress: 'Tầng 12, Tòa nhà UTEH Tech Center, Quận Cầu Giấy, Hà Nội',
-    bookDemo: 'Đặt lịch demo',
+    bookDemo: 'Đặt lịch',
   },
   search: {
     title: 'Tìm kiếm giải pháp & tài nguyên',

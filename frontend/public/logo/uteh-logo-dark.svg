@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100" fill="none" role="img" aria-label="UTEH Logo (Dark Background)">
+  <g transform="translate(8,4) scale(0.92)">
+    <polygon points="11.03,67.02 11.03,27.50 50.00,5.00 84.22,24.76 70.42,32.73 50.00,20.93 24.83,35.47 24.83,59.05" fill="#E31E24"/>
+    <polygon points="88.97,32.98 88.97,72.50 50.00,95.00 15.78,75.24 29.58,67.27 50.00,79.07 75.17,64.53 75.17,40.95" fill="#FFFFFF"/>
+    <polygon points="50.00,31.90 65.67,40.95 65.67,59.05 50.00,68.10 34.33,59.05 34.33,40.95" fill="#E31E24"/>
+  </g>
+  <text x="116" y="70" fill="#FFFFFF" font-family="'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="0.04em">UTEH</text>
+</svg>

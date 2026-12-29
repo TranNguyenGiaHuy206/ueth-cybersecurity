@@ -1,3 +1,5 @@
+import ImageWatermark from '../common/ImageWatermark';
+
 export default function SolutionBanner({ t, onExploreSolutions, onRequestPoc }) {
   const b = t.banner;
 
@@ -20,6 +22,7 @@ export default function SolutionBanner({ t, onExploreSolutions, onRequestPoc }) 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/35" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-uteh-red/70 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+      <ImageWatermark position="bottom-right" size="banner" />
 
       <div className="relative mx-auto flex max-w-[1280px] flex-col gap-10 px-6 py-20 lg:flex-row lg:items-center lg:justify-between lg:py-24">
         <div className="max-w-[700px]">

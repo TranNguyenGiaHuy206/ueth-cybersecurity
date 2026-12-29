@@ -20,7 +20,7 @@ export default function NextStepBand({ t, onOpenContact }) {
             {t.nextStep.contact}
           </button>
           <a
-            href="#demo"
+            href="/dang-ky-tu-van"
             className="rounded-full bg-white px-[26px] py-[15px] text-[15px] font-bold text-[#A8131A] transition hover:bg-zinc-100"
           >
             {t.nextStep.bookDemo}

@@ -18,16 +18,16 @@ export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident,
             <strong className="text-[13px] uppercase tracking-[0.06em] text-white">
               {t.footer.solutions}
             </strong>
-            <a href="#linh-vuc" className="text-zinc-300 hover:text-white">
+            <a href="/linh-vuc" className="text-zinc-300 hover:text-white">
               {t.demo.sectors.police}
             </a>
-            <a href="#linh-vuc" className="text-zinc-300 hover:text-white">
+            <a href="/linh-vuc" className="text-zinc-300 hover:text-white">
               {t.demo.sectors.health}
             </a>
-            <a href="#linh-vuc" className="text-zinc-300 hover:text-white">
+            <a href="/linh-vuc" className="text-zinc-300 hover:text-white">
               {t.demo.sectors.cyber}
             </a>
-            <a href="#giai-phap" className="text-zinc-300 hover:text-white">
+            <a href="/giai-phap" className="text-zinc-300 hover:text-white">
               {t.footer.infraMonitoring}
             </a>
           </div>
@@ -36,16 +36,16 @@ export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident,
             <strong className="text-[13px] uppercase tracking-[0.06em] text-white">
               {t.footer.services}
             </strong>
-            <a href="#demo" className="text-zinc-300 hover:text-white">
+            <a href="/dang-ky-tu-van" className="text-zinc-300 hover:text-white">
               {t.footer.consulting}
             </a>
-            <a href="#dich-vu" className="text-zinc-300 hover:text-white">
+            <a href="/dich-vu" className="text-zinc-300 hover:text-white">
               {t.footer.deployment}
             </a>
-            <a href="#dich-vu" className="text-zinc-300 hover:text-white">
+            <a href="/dich-vu" className="text-zinc-300 hover:text-white">
               {t.footer.soc247}
             </a>
-            <a href="#dich-vu" className="text-zinc-300 hover:text-white">
+            <a href="/dich-vu" className="text-zinc-300 hover:text-white">
               {t.footer.securityProfile}
             </a>
           </div>
@@ -54,13 +54,13 @@ export default function Footer({ settings, lang, t, onOpenLegal, onOpenIncident,
             <strong className="text-[13px] uppercase tracking-[0.06em] text-white">
               {t.footer.resources}
             </strong>
-            <a href="#tai-nguyen" className="text-zinc-300 hover:text-white">
+            <a href="/tai-nguyen" className="text-zinc-300 hover:text-white">
               {t.footer.blog}
             </a>
-            <a href="#tai-nguyen" className="text-zinc-300 hover:text-white">
+            <a href="/tai-nguyen" className="text-zinc-300 hover:text-white">
               {t.footer.reportsWhitepapers}
             </a>
-            <a href="#tai-nguyen" className="text-zinc-300 hover:text-white">
+            <a href="/tai-nguyen" className="text-zinc-300 hover:text-white">
               {t.footer.webinarsEvents}
             </a>
             <button

@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z" fill="#D71920" />
-  <path
-    d="M34 32 V55 a16 16 0 0 0 32 0 V32"
-    fill="none"
-    stroke="#FFFFFF"
-    stroke-width="10"
-    stroke-linecap="round"
-  />
-  <circle cx="50" cy="32" r="6" fill="#0B0B0D" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <rect width="100" height="100" rx="22" fill="#0B0B0D"/>
+  <g transform="translate(12,12) scale(0.76)">
+    <polygon points="11.03,67.02 11.03,27.50 50.00,5.00 84.22,24.76 70.42,32.73 50.00,20.93 24.83,35.47 24.83,59.05" fill="#E31E24"/>
+    <polygon points="88.97,32.98 88.97,72.50 50.00,95.00 15.78,75.24 29.58,67.27 50.00,79.07 75.17,64.53 75.17,40.95" fill="#FFFFFF"/>
+    <polygon points="50.00,31.90 65.67,40.95 65.67,59.05 50.00,68.10 34.33,59.05 34.33,40.95" fill="#E31E24"/>
+  </g>
 </svg>

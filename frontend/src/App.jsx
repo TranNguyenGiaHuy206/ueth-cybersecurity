@@ -29,6 +29,25 @@ import NextStepBand from './components/sections/NextStepBand';
 import { useLandingData } from './hooks/useLandingData';
 import { useLanguage } from './hooks/useLanguage';
 
+const SECTION_PATHS = new Set([
+  '/giai-phap',
+  '/linh-vuc',
+  '/dich-vu',
+  '/tai-nguyen',
+  '/khach-hang',
+  '/ve-chung-toi',
+  '/dang-ky-tu-van',
+  '/doi-tac',
+]);
+
+function resolveSectionId(pathname) {
+  if (!pathname || pathname === '/') return null;
+  const clean = pathname.replace(/\/+$/, '');
+  if (clean === '/demo' || clean === '/dangkytuvan') return 'dang-ky-tu-van';
+  if (SECTION_PATHS.has(clean)) return clean.slice(1);
+  return null;
+}
+
 export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname.startsWith('/admin')
@@ -36,7 +55,7 @@ export default function App() {
   const [isContactRoute, setIsContactRoute] = useState(
     () => window.location.pathname.startsWith('/lien-he')
   );
-  const { data, refetch: refetchLanding } = useLandingData(!isAdminRoute);
+  const { data, loading: landingLoading, error: landingError, refetch: refetchLanding } = useLandingData(!isAdminRoute);
   const { lang, setLang, t } = useLanguage();
   const [searchOpen, setSearchOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -70,20 +89,82 @@ export default function App() {
   }, []);
 
   const navigateTo = (path) => {
-    const [pathname, hash] = path.split('#');
+    const normalized =
+      path === '/demo' || path === '/#demo' || path === '#demo' || path === '/dangkytuvan'
+        ? '/dang-ky-tu-van'
+        : path.startsWith('/#')
+          ? path.slice(1)
+          : path.startsWith('#')
+            ? `/${path.slice(1)}`
+            : path || '/';
+
+    const [pathname, hash] = normalized.split('#');
     const cleanPath = pathname || '/';
-    window.history.pushState({}, '', hash ? `${cleanPath}#${hash}` : cleanPath);
+    window.history.pushState({}, '', cleanPath);
     setIsAdminRoute(cleanPath.startsWith('/admin'));
     setIsContactRoute(cleanPath.startsWith('/lien-he'));
-    if (hash) {
+
+    const sectionId = hash || resolveSectionId(cleanPath);
+    if (sectionId) {
       setTimeout(() => {
-        const el = document.getElementById(hash);
+        const el = document.getElementById(sectionId);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       }, 120);
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  // Global clean-URL interceptor: turn internal section links (/giai-phap, /dangkytuvan, etc.) into smooth navigation with zero "#"
+  useEffect(() => {
+    const handleGlobalClick = (e) => {
+      const anchor = e.target.closest('a[href]');
+      if (!anchor) return;
+      if (anchor.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const href = anchor.getAttribute('href') || '';
+      if (href === '/demo' || href === '#demo' || href === '/#demo' || href === '/dangkytuvan') {
+        e.preventDefault();
+        navigateTo('/dang-ky-tu-van');
+        return;
+      }
+      if (SECTION_PATHS.has(href)) {
+        e.preventDefault();
+        navigateTo(href);
+        return;
+      }
+      if (href.startsWith('#') && href.length > 1) {
+        const asPath = `/${href.slice(1)}`;
+        if (SECTION_PATHS.has(asPath)) {
+          e.preventDefault();
+          navigateTo(asPath);
+        }
+      }
+    };
+    document.addEventListener('click', handleGlobalClick);
+    return () => document.removeEventListener('click', handleGlobalClick);
+  }, []);
+
+  // On initial direct visit (e.g. /dangkytuvan or legacy /#demo), clean URL & scroll smoothly
+  useEffect(() => {
+    if (isAdminRoute || isContactRoute) return;
+    if (
+      window.location.hash === '#demo' ||
+      window.location.pathname === '/demo' ||
+      window.location.pathname === '/dangkytuvan'
+    ) {
+      window.history.replaceState({}, '', '/dang-ky-tu-van');
+      setTimeout(() => {
+        document.getElementById('dang-ky-tu-van')?.scrollIntoView({ behavior: 'smooth' });
+      }, 180);
+      return;
+    }
+    const sectionId = resolveSectionId(window.location.pathname);
+    if (sectionId) {
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 180);
+    }
+  }, [isAdminRoute, isContactRoute]);
 
   if (isAdminRoute) {
     return <AdminApp onBackHome={() => navigateTo('/')} />;
@@ -139,20 +220,27 @@ export default function App() {
     if (sector) {
       setPreferredSector(sector);
     }
-    const el = document.getElementById('demo');
+    window.history.pushState({}, '', '/dang-ky-tu-van');
+    const el = document.getElementById('dang-ky-tu-van');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const allFallbackResources = [
-    ...(data.featured_resources || []),
-    ...(data.posts || []),
-  ];
-
   return (
     <div className="min-h-screen w-full bg-white text-uteh-dark">
       <ScrollProgressBar />
+
+      {landingError && !landingLoading && (
+        <div
+          role="alert"
+          className="bg-amber-50 px-4 py-2 text-center text-xs font-semibold text-amber-900"
+        >
+          {lang === 'en'
+            ? 'Unable to load live data from API server. Please make sure the backend and MySQL are running.'
+            : 'Không kết nối được máy chủ API / MySQL. Vui lòng kiểm tra backend đang chạy.'}
+        </div>
+      )}
 
       <AnnouncementBar
         text={lang === 'en' ? t.announcementText : data.settings.announcement_text}
@@ -171,72 +259,109 @@ export default function App() {
       />
 
       <main>
-        <HeroSection
-          settings={data.settings}
-          lang={lang}
-          t={t}
-          onOpenVideo={() => setVideoOpen(true)}
-        />
-        <RevealOnScroll>
-          <LogoStrip partners={data.partners} lang={lang} t={t} />
-        </RevealOnScroll>
-        <RevealOnScroll direction="zoom" delay={60}>
-          <SolutionBanner
-            t={t}
-            onRequestPoc={() => scrollToDemo()}
-            onExploreSolutions={() => {
-              const el = document.getElementById('tai-nguyen-tieu-diem');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-          />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <FeaturedResources
-            items={data.featured_resources}
-            lang={lang}
-            t={t}
-            onSelectResource={setSelectedResource}
-          />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <ChallengesSection t={t} />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <SectorTabsSection lang={lang} t={t} />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <ArchitectureSection lang={lang} t={t} />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <TestimonialsSection items={data.testimonials} lang={lang} t={t} />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <DemoPocSection
-            lang={lang}
-            t={t}
-            preferredSector={preferredSector}
-          />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <UseCasesSection
-            items={data.use_cases}
-            lang={lang}
-            t={t}
-            onSelectUseCase={setSelectedUseCase}
-          />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <BlogResourcesSection
-            items={data.posts}
-            allFallbackItems={allFallbackResources}
-            lang={lang}
-            t={t}
-            onSelectResource={setSelectedResource}
-          />
-        </RevealOnScroll>
-        <RevealOnScroll>
-          <NextStepBand t={t} onOpenContact={() => navigateTo('/lien-he')} />
-        </RevealOnScroll>
+        {(() => {
+          const sectionMap = {
+            hero: (
+              <HeroSection
+                key="hero"
+                settings={data.settings}
+                lang={lang}
+                t={t}
+                onOpenVideo={() => setVideoOpen(true)}
+              />
+            ),
+            logos: (
+              <RevealOnScroll key="logos">
+                <LogoStrip partners={data.partners} lang={lang} t={t} />
+              </RevealOnScroll>
+            ),
+            banner: (
+              <RevealOnScroll key="banner" direction="zoom" delay={60}>
+                <SolutionBanner
+                  t={t}
+                  onRequestPoc={() => scrollToDemo()}
+                  onExploreSolutions={() => {
+                    const el = document.getElementById('tai-nguyen-tieu-diem');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                />
+              </RevealOnScroll>
+            ),
+            featured_resources: (
+              <RevealOnScroll key="featured_resources">
+                <FeaturedResources
+                  items={data.featured_resources}
+                  lang={lang}
+                  t={t}
+                  onSelectResource={setSelectedResource}
+                />
+              </RevealOnScroll>
+            ),
+            challenges: (
+              <RevealOnScroll key="challenges">
+                <ChallengesSection t={t} />
+              </RevealOnScroll>
+            ),
+            sectors: (
+              <RevealOnScroll key="sectors">
+                <SectorTabsSection lang={lang} t={t} />
+              </RevealOnScroll>
+            ),
+            architecture: (
+              <RevealOnScroll key="architecture">
+                <ArchitectureSection lang={lang} t={t} />
+              </RevealOnScroll>
+            ),
+            testimonials: (
+              <RevealOnScroll key="testimonials">
+                <TestimonialsSection items={data.testimonials} lang={lang} t={t} />
+              </RevealOnScroll>
+            ),
+            demo: (
+              <RevealOnScroll key="demo">
+                <DemoPocSection
+                  lang={lang}
+                  t={t}
+                  preferredSector={preferredSector}
+                />
+              </RevealOnScroll>
+            ),
+            use_cases: (
+              <RevealOnScroll key="use_cases">
+                <UseCasesSection
+                  items={data.use_cases}
+                  lang={lang}
+                  t={t}
+                  onSelectUseCase={setSelectedUseCase}
+                />
+              </RevealOnScroll>
+            ),
+            posts: (
+              <RevealOnScroll key="posts">
+                <BlogResourcesSection
+                  items={data.posts}
+                  lang={lang}
+                  t={t}
+                  onSelectResource={setSelectedResource}
+                />
+              </RevealOnScroll>
+            ),
+            next_step: (
+              <RevealOnScroll key="next_step">
+                <NextStepBand t={t} onOpenContact={() => navigateTo('/lien-he')} />
+              </RevealOnScroll>
+            ),
+          };
+
+          const layoutOrder =
+            Array.isArray(data.layout) && data.layout.length > 0
+              ? data.layout
+              : Object.keys(sectionMap).map((id) => ({ id, enabled: true }));
+
+          return layoutOrder
+            .filter((sec) => sec.enabled !== false && sectionMap[sec.id])
+            .map((sec) => sectionMap[sec.id]);
+        })()}
       </main>
 
       <Footer
@@ -300,7 +425,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => navigateTo('/admin')}
-          className="fixed bottom-6 left-6 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-uteh-dark/95 px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_rgba(11,11,13,0.28)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-uteh-red"
+          className="fixed bottom-20 left-6 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-uteh-dark/95 px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_rgba(11,11,13,0.28)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-uteh-red"
         >
           <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
           <span>{lang === 'en' ? '← Back to Admin Panel' : '← Quay lại trang quản lý'}</span>

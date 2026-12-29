@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AdminTokenAuth;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,6 +12,18 @@ use Illuminate\Support\Str;
 
 class AdminAuthController extends Controller
 {
+    private function formatUser(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'organization' => $user->organization,
+            'permissions' => AdminTokenAuth::ROLE_PERMISSIONS[$user->role] ?? [],
+        ];
+    }
+
     public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([
@@ -26,7 +39,7 @@ class AdminAuthController extends Controller
             ], 401);
         }
 
-        if ($user->role !== 'admin') {
+        if (! in_array($user->role, AdminTokenAuth::STAFF_ROLES, true)) {
             return response()->json([
                 'message' => 'Tài khoản này không có quyền truy cập trang quản trị.',
             ], 403);
@@ -39,28 +52,14 @@ class AdminAuthController extends Controller
 
         return response()->json([
             'token' => $plainToken,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'organization' => $user->organization,
-            ],
+            'user' => $this->formatUser($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
-
         return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'organization' => $user->organization,
-            ],
+            'user' => $this->formatUser($request->user()),
         ]);
     }
 

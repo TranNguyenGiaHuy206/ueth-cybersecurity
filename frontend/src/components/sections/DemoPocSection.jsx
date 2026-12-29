@@ -152,7 +152,7 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
     Boolean(form.consent_accepted);
 
   return (
-    <section id="demo" className="relative overflow-hidden bg-uteh-dark px-6 py-24 text-white">
+    <section id="dang-ky-tu-van" className="relative overflow-hidden bg-uteh-dark px-6 py-24 text-white">
       <svg
         width="420"
         height="420"
@@ -208,11 +208,10 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
                     onBlur={handleBlur}
                     aria-invalid={Boolean(errors.full_name)}
                     aria-describedby={errors.full_name ? 'poc-full-name-error' : undefined}
-                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
-                      errors.full_name
-                        ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
-                        : 'border-zinc-300 focus:border-uteh-red'
-                    }`}
+                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${errors.full_name
+                      ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
+                      : 'border-zinc-300 focus:border-uteh-red'
+                      }`}
                   />
                   {errors.full_name && (
                     <span id="poc-full-name-error" className="text-xs font-medium text-uteh-red">
@@ -235,11 +234,10 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
                     onBlur={handleBlur}
                     aria-invalid={Boolean(errors.organization)}
                     aria-describedby={errors.organization ? 'poc-organization-error' : undefined}
-                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
-                      errors.organization
-                        ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
-                        : 'border-zinc-300 focus:border-uteh-red'
-                    }`}
+                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${errors.organization
+                      ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
+                      : 'border-zinc-300 focus:border-uteh-red'
+                      }`}
                   />
                   {errors.organization && (
                     <span id="poc-organization-error" className="text-xs font-medium text-uteh-red">
@@ -265,13 +263,12 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
                     aria-describedby={
                       errors.email ? 'poc-email-error' : emailIsValid ? 'poc-email-valid' : undefined
                     }
-                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
-                      errors.email
-                        ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
-                        : emailIsValid
-                          ? 'border-emerald-500 bg-emerald-50/30 focus:border-emerald-600'
-                          : 'border-zinc-300 focus:border-uteh-red'
-                    }`}
+                    className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${errors.email
+                      ? 'border-uteh-red bg-red-50/40 focus:border-uteh-red'
+                      : emailIsValid
+                        ? 'border-emerald-500 bg-emerald-50/30 focus:border-emerald-600'
+                        : 'border-zinc-300 focus:border-uteh-red'
+                      }`}
                   />
                   {errors.email ? (
                     <span id="poc-email-error" className="text-xs font-medium text-uteh-red">
@@ -292,11 +289,10 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
                     onChange={handleChange}
                     onBlur={handleBlur}
                     aria-invalid={Boolean(errors.sector)}
-                    className={`h-11 rounded-[10px] border bg-white px-3 text-[15px] font-normal outline-none transition ${
-                      errors.sector
-                        ? 'border-uteh-red focus:border-uteh-red'
-                        : 'border-zinc-300 focus:border-uteh-red'
-                    }`}
+                    className={`h-11 rounded-[10px] border bg-white px-3 text-[15px] font-normal outline-none transition ${errors.sector
+                      ? 'border-uteh-red focus:border-uteh-red'
+                      : 'border-zinc-300 focus:border-uteh-red'
+                      }`}
                   >
                     <option value="police">{t.demo.sectors.police}</option>
                     <option value="health">{t.demo.sectors.health}</option>
@@ -331,11 +327,10 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
               {statusMessage && (
                 <div
                   role="status"
-                  className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-                    statusType === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-red-200 bg-red-50 text-uteh-red'
-                  }`}
+                  className={`rounded-xl border px-4 py-3 text-sm font-medium ${statusType === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-red-200 bg-red-50 text-uteh-red'
+                    }`}
                 >
                   {statusMessage}
                 </div>

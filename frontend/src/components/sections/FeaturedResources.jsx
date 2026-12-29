@@ -1,3 +1,5 @@
+import ImageWatermark from '../common/ImageWatermark';
+
 const coverStyles = {
   report: 'bg-uteh-darkSurface text-zinc-300',
   whitepaper: 'bg-[#3A0A0D] text-[#FCA5A5]',
@@ -33,6 +35,7 @@ export default function FeaturedResources({ items, lang, t, onSelectResource }) 
                       decoding="async"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
+                    {item.cover_image.includes('/images/real/') && <ImageWatermark />}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                   </>
                 ) : (

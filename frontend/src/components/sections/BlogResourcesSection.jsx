@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getResources } from '../../services/landingService';
+import ImageWatermark from '../common/ImageWatermark';
 
 const categoryOrder = [
   'all',
@@ -12,30 +13,39 @@ const categoryOrder = [
   'advisory',
 ];
 
-export default function BlogResourcesSection({ items, allFallbackItems = [], lang, t, onSelectResource }) {
-  const [activeCategory, setActiveCategory] = useState('default');
+export default function BlogResourcesSection({ items, lang, t, onSelectResource }) {
+  const [activeCategory, setActiveCategory] = useState('all');
   const [displayedItems, setDisplayedItems] = useState(items);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (activeCategory === 'default') {
-      setDisplayedItems(items);
-    }
-  }, [items, activeCategory]);
+    let active = true;
+    setLoading(true);
+    getResources()
+      .then((res) => {
+        if (active && Array.isArray(res?.data)) {
+          setDisplayedItems(res.data);
+        }
+      })
+      .catch(() => {
+        if (active) setDisplayedItems(items);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [items]);
 
   const handleFilter = async (category) => {
     setActiveCategory(category);
     setLoading(true);
     try {
       const res = await getResources(category === 'all' ? undefined : category);
-      if (Array.isArray(res?.data)) {
-        setDisplayedItems(res.data);
-      }
+      setDisplayedItems(Array.isArray(res?.data) ? res.data : []);
     } catch {
-      const pool = allFallbackItems.length > 0 ? allFallbackItems : items;
-      setDisplayedItems(
-        category === 'all' ? pool : pool.filter((r) => r.category === category)
-      );
+      setDisplayedItems([]);
     } finally {
       setLoading(false);
     }
@@ -48,13 +58,10 @@ export default function BlogResourcesSection({ items, allFallbackItems = [], lan
           <h2 className="m-0 text-3xl font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[42px]">
             {t.resources.sectionTitle}
           </h2>
-          <button
-            type="button"
-            onClick={() => handleFilter('all')}
-            className="cursor-pointer text-[15px] font-bold text-uteh-red hover:underline"
-          >
-            {t.resources.viewAll}
-          </button>
+          <span className="text-sm font-semibold text-uteh-muted">
+            {displayedItems.length}{' '}
+            {lang === 'en' ? 'items' : 'tài liệu'}
+          </span>
         </div>
 
         <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.resources.filterAria}>
@@ -102,15 +109,18 @@ export default function BlogResourcesSection({ items, allFallbackItems = [], lan
                   onClick={() => onSelectResource(post)}
                   className="group flex cursor-pointer flex-col gap-3.5 text-left text-uteh-dark"
                 >
-                  <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] bg-[#FEECEC] text-center text-[13px] font-semibold text-uteh-red transition group-hover:bg-[#FCD9D9]">
+                  <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] bg-[#FEECEC] text-center text-[13px] font-semibold text-uteh-red transition group-hover:bg-[#FCD9D9]">
                     {post.cover_image ? (
-                      <img
-                        src={post.cover_image}
-                        alt={title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
+                      <>
+                        <img
+                          src={post.cover_image}
+                          alt={title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                        {post.cover_image.includes('/images/real/') && <ImageWatermark />}
+                      </>
                     ) : (
                       <span className="px-4">{catLabel}</span>
                     )}

@@ -4,7 +4,7 @@ import UtehLogo from '../common/UtehLogo';
 function ChevronDown({ open }) {
   const handleSectionLink = (e, href) => {
     setOpenMenu(null);
-    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
       onNavigateHome(href);
     }
@@ -51,115 +51,115 @@ export default function HeaderNav({
     {
       id: 'solutions',
       label: t.nav.solutions,
-      href: '#giai-phap',
+      href: '/giai-phap',
       items: [
         {
           label: t.demo.sectors.police,
           desc: isEn ? 'Connected case data & real-time GIS command' : 'Dữ liệu liên thông & trung tâm chỉ huy GIS',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
         {
           label: t.demo.sectors.health,
           desc: isEn ? 'Smart hospitals, HIS/EMR & NMS monitoring' : 'Bệnh viện thông minh, HIS/EMR & giám sát NMS',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
         {
           label: t.demo.sectors.cyber,
           desc: isEn ? 'EDR/XDR, DLP & 24/7 managed SOC/SIEM' : 'Phòng thủ EDR/XDR, DLP & SOC/SIEM 24/7',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
         {
           label: t.architecture.title,
           desc: isEn ? 'Unified 4-tier platformization framework' : 'Khung kiến trúc hợp nhất 4 tầng bảo mật',
-          href: '#giai-phap',
+          href: '/giai-phap',
         },
       ],
     },
     {
       id: 'sectors',
       label: t.nav.sectors,
-      href: '#linh-vuc',
+      href: '/linh-vuc',
       items: [
         {
           label: t.demo.sectors.police,
           desc: isEn ? 'Provincial & municipal public safety agencies' : 'Lực lượng Công an cấp tỉnh & cơ quan hành chính',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
         {
           label: t.demo.sectors.health,
           desc: isEn ? 'Public hospitals, clinics & regional health depts' : 'Bệnh viện đa khoa, chuyên khoa & Sở Y tế',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
         {
           label: t.demo.sectors.cyber,
           desc: isEn ? 'Critical infrastructure & enterprise networks' : 'Hạ tầng trọng yếu & khối doanh nghiệp lớn',
-          href: '#linh-vuc',
+          href: '/linh-vuc',
         },
       ],
     },
     {
       id: 'services',
       label: t.nav.services,
-      href: '#dich-vu',
+      href: '/dich-vu',
       items: [
         {
           label: 'SOC 24/7 & SIEM',
           desc: isEn ? 'Continuous detection, triage & incident response' : 'Giám sát liên tục, phân tích & ứng cứu sự cố',
-          href: '#dich-vu',
+          href: '/dich-vu',
         },
         {
           label: 'EDR / XDR & DLP',
           desc: isEn ? 'Stop ransomware and protect sensitive records' : 'Chặn ransomware & chống thất thoát dữ liệu',
-          href: '#dich-vu',
+          href: '/dich-vu',
         },
         {
           label: t.demo.formTitle,
           desc: isEn ? 'On-site assessment & live Proof of Concept' : 'Khảo sát hiện trạng & triển khai thử nghiệm PoC',
-          href: '#demo',
+          href: '/dang-ky-tu-van',
         },
       ],
     },
     {
       id: 'resources',
       label: t.nav.resources,
-      href: '#tai-nguyen',
+      href: '/tai-nguyen',
       items: [
         {
           label: t.resources.categories.report,
           desc: isEn ? 'Annual threat research & sector benchmarks' : 'Báo cáo nghiên cứu an ninh mạng định kỳ',
-          href: '#tai-nguyen',
+          href: '/tai-nguyen',
         },
         {
           label: t.resources.categories.whitepaper,
           desc: isEn ? 'Architecture blueprints & digital roadmaps' : 'Tài liệu lộ trình chuyển đổi số chuyên sâu',
-          href: '#tai-nguyen',
+          href: '/tai-nguyen',
         },
         {
           label: t.resources.categories.handbook,
           desc: isEn ? 'Tiered information security compliance guides' : 'Cẩm nang xây dựng hồ sơ ATTT theo cấp độ',
-          href: '#tai-nguyen',
+          href: '/tai-nguyen',
         },
         {
           label: t.resources.categories.blog,
           desc: isEn ? 'Technical advisories, webinars & case studies' : 'Tin tức kỹ thuật, webinar & dự án tiêu biểu',
-          href: '#tai-nguyen',
+          href: '/tai-nguyen',
         },
       ],
     },
     {
       id: 'about',
       label: t.nav.about,
-      href: '#ve-chung-toi',
+      href: '/ve-chung-toi',
       items: [
         {
           label: t.testimonials.title,
           desc: isEn ? 'Verified feedback from public & healthcare leaders' : 'Đánh giá thực tế từ lãnh đạo đơn vị triển khai',
-          href: '#khach-hang',
+          href: '/khach-hang',
         },
         {
           label: t.footer.contact,
           desc: isEn ? 'Office locations, 24/7 hotline & direct email' : 'Địa chỉ văn phòng, hotline 24/7 & liên hệ trực tiếp',
-          href: '#ve-chung-toi',
+          href: '/ve-chung-toi',
         },
       ],
     },
@@ -167,7 +167,7 @@ export default function HeaderNav({
 
   const handleSectionLink = (e, href) => {
     setOpenMenu(null);
-    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
       onNavigateHome(href);
     }
@@ -203,7 +203,7 @@ export default function HeaderNav({
             const isOpen = openMenu === item.id;
             const handleSectionLink = (e, href) => {
     setOpenMenu(null);
-    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
       onNavigateHome(href);
     }
@@ -217,7 +217,7 @@ export default function HeaderNav({
                 onMouseLeave={() => setOpenMenu(null)}
               >
                 <a
-                  href={isContactPage ? `/${item.href}` : item.href}
+                  href={item.href}
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 transition xl:px-3.5 ${
                     isOpen ? 'bg-uteh-lightGray text-uteh-red' : 'text-uteh-dark hover:text-uteh-red'
                   }`}
@@ -234,7 +234,7 @@ export default function HeaderNav({
                         {item.items.map((sub) => (
                           <a
                             key={sub.label}
-                            href={isContactPage ? `/${sub.href}` : sub.href}
+                            href={sub.href}
                             onClick={(e) => handleSectionLink(e, sub.href)}
                             className="group rounded-xl px-3.5 py-2.5 transition hover:bg-uteh-lightGray"
                           >
@@ -258,8 +258,8 @@ export default function HeaderNav({
                           </div>
                         </div>
                         <a
-                          href={isContactPage ? '/#tai-nguyen' : '#tai-nguyen'}
-                          onClick={(e) => handleSectionLink(e, '#tai-nguyen')}
+                          href="/tai-nguyen"
+                          onClick={(e) => handleSectionLink(e, '/tai-nguyen')}
                           className="mt-4 inline-block text-xs font-bold text-white underline hover:text-uteh-redLight"
                         >
                           {t.nav.featuredCalloutCta}
@@ -336,7 +336,7 @@ export default function HeaderNav({
                     const active = lang === item.code;
                     const handleSectionLink = (e, href) => {
     setOpenMenu(null);
-    if (isContactPage && onNavigateHome && href.startsWith('#')) {
+    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
       onNavigateHome(href);
     }
@@ -396,7 +396,7 @@ export default function HeaderNav({
             </button>
           ) : (
             <a
-              href={onOpenContact ? '/lien-he' : '#demo'}
+              href={onOpenContact ? '/lien-he' : '/dang-ky-tu-van'}
               onClick={(e) => {
                 if (onOpenContact) {
                   e.preventDefault();
