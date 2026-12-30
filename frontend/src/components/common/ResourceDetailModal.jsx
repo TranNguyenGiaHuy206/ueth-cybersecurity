@@ -145,6 +145,11 @@ function RichArticleContent({ content }) {
     if (line.startsWith('|') && line.endsWith('|')) {
       flushList();
       tableBuffer.push(line);
+    } else if (/^!\[.*\]\(.+\)$/.test(line)) {
+      flushList();
+      flushTable();
+      const m = line.match(/^!\[(.*)\]\((.+)\)$/);
+      if (m) blocks.push({ type: 'image', alt: m[1].trim(), src: m[2].trim() });
     } else if (line.startsWith('## ')) {
       flushList();
       flushTable();
@@ -201,6 +206,23 @@ function RichArticleContent({ content }) {
             >
               {renderInlineBold(block.text)}
             </div>
+          );
+        }
+        if (block.type === 'image') {
+          return (
+            <figure key={idx} className="my-5 overflow-hidden rounded-2xl border border-uteh-border bg-white shadow-sm">
+              <img
+                src={block.src}
+                alt={block.alt}
+                loading="lazy"
+                className="w-full h-auto block object-contain bg-white p-2 sm:p-4"
+              />
+              {block.alt && (
+                <figcaption className="border-t border-uteh-border/70 bg-zinc-50/80 px-4 py-2.5 text-center text-[13px] italic text-uteh-muted">
+                  {block.alt}
+                </figcaption>
+              )}
+            </figure>
           );
         }
         if (block.type === 'table') {

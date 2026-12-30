@@ -125,6 +125,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(UpdateAllResourcesContentSeeder::class);
         $this->call(SolutionArticlesSeeder::class);
+        $this->call(ChinNghiaCaseStudySeeder::class);
 
         $testimonials = [
             [
