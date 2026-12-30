@@ -13,14 +13,18 @@ const categoryOrder = [
   'advisory',
 ];
 
+const ITEMS_PER_PAGE = 8;
+
 export default function BlogResourcesSection({ items, lang, t, onSelectResource }) {
   const [activeCategory, setActiveCategory] = useState('all');
   const [displayedItems, setDisplayedItems] = useState(items);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setCurrentPage(1);
     getResources()
       .then((res) => {
         if (active && Array.isArray(res?.data)) {
@@ -40,6 +44,7 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
 
   const handleFilter = async (category) => {
     setActiveCategory(category);
+    setCurrentPage(1);
     setLoading(true);
     try {
       const res = await getResources(category === 'all' ? undefined : category);
@@ -49,6 +54,18 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
     } finally {
       setLoading(false);
     }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(displayedItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedItems = displayedItems.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+  const handlePageChange = (page) => {
+    const next = Math.max(1, Math.min(page, totalPages));
+    if (next === currentPage) return;
+    setCurrentPage(next);
+    document.getElementById('tai-nguyen')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -97,49 +114,102 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
             {t.resources.emptyCategory}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {displayedItems.map((post) => {
-              const title = lang === 'en' && post.title_en ? post.title_en : post.title_vi;
-              const catLabel = t.resources.categories[post.category] || post.category;
+          <>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {paginatedItems.map((post) => {
+                const title = lang === 'en' && post.title_en ? post.title_en : post.title_vi;
+                const catLabel = t.resources.categories[post.category] || post.category;
 
-              return (
-                <button
-                  key={post.id}
-                  type="button"
-                  onClick={() => onSelectResource(post)}
-                  className="group flex cursor-pointer flex-col gap-3.5 text-left text-uteh-dark"
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => onSelectResource(post)}
+                    className="group flex cursor-pointer flex-col gap-3.5 text-left text-uteh-dark"
+                  >
+                    <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] bg-[#FEECEC] text-center text-[13px] font-semibold text-uteh-red transition group-hover:bg-[#FCD9D9]">
+                      {post.cover_image ? (
+                        <>
+                          <img
+                            src={post.cover_image}
+                            alt={title}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          />
+                          {post.cover_image.includes('/images/real/') && <ImageWatermark />}
+                        </>
+                      ) : (
+                        <span className="px-4">{catLabel}</span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-[0.06em] text-uteh-red">
+                        {catLabel}
+                      </span>
+                      {post.published_at && (
+                        <span className="text-xs text-uteh-muted">{post.published_at}</span>
+                      )}
+                    </div>
+                    <strong className="text-[17px] leading-[1.4] group-hover:text-uteh-red">
+                      {title}
+                    </strong>
+                  </button>
+                );
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-uteh-border/70 pt-6 sm:flex-row">
+                <span className="text-sm text-uteh-muted">
+                  {lang === 'en'
+                    ? `Showing ${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, displayedItems.length)} of ${displayedItems.length} items`
+                    : `Hiển thị ${startIdx + 1}–${Math.min(startIdx + ITEMS_PER_PAGE, displayedItems.length)} / ${displayedItems.length} tài liệu`}
+                </span>
+                <nav
+                  aria-label={lang === 'en' ? 'Pagination' : 'Phân trang'}
+                  className="flex flex-wrap items-center justify-center gap-2"
                 >
-                  <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] bg-[#FEECEC] text-center text-[13px] font-semibold text-uteh-red transition group-hover:bg-[#FCD9D9]">
-                    {post.cover_image ? (
-                      <>
-                        <img
-                          src={post.cover_image}
-                          alt={title}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                        {post.cover_image.includes('/images/real/') && <ImageWatermark />}
-                      </>
-                    ) : (
-                      <span className="px-4">{catLabel}</span>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-[0.06em] text-uteh-red">
-                      {catLabel}
-                    </span>
-                    {post.published_at && (
-                      <span className="text-xs text-uteh-muted">{post.published_at}</span>
-                    )}
-                  </div>
-                  <strong className="text-[17px] leading-[1.4] group-hover:text-uteh-red">
-                    {title}
-                  </strong>
-                </button>
-              );
-            })}
-          </div>
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => handlePageChange(safePage - 1)}
+                    className="min-h-[38px] cursor-pointer rounded-full border border-uteh-border bg-white px-4 py-1.5 text-sm font-semibold text-uteh-dark transition hover:border-uteh-red hover:text-uteh-red disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-uteh-border disabled:hover:text-uteh-dark"
+                  >
+                    {lang === 'en' ? '← Prev' : '← Trước'}
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                    const isActive = page === safePage;
+                    return (
+                      <button
+                        key={page}
+                        type="button"
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={() => handlePageChange(page)}
+                        className={`flex h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-full border px-3 text-sm font-bold transition ${
+                          isActive
+                            ? 'border-uteh-red bg-uteh-red text-white shadow-sm'
+                            : 'border-uteh-border bg-white text-uteh-dark hover:border-uteh-red hover:text-uteh-red'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => handlePageChange(safePage + 1)}
+                    className="min-h-[38px] cursor-pointer rounded-full border border-uteh-border bg-white px-4 py-1.5 text-sm font-semibold text-uteh-dark transition hover:border-uteh-red hover:text-uteh-red disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-uteh-border disabled:hover:text-uteh-dark"
+                  >
+                    {lang === 'en' ? 'Next →' : 'Sau →'}
+                  </button>
+                </nav>
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>
