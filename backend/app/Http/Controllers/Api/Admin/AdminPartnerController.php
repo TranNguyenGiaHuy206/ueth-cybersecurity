@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -35,6 +36,8 @@ class AdminPartnerController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
+        ActivityLogger::log($request, 'partner.created', "Thêm đối tác: {$partner->name}", 'partner', $partner->id);
+
         return response()->json([
             'message' => 'Đã thêm khách hàng / đối tác.',
             'data' => $partner,
@@ -51,6 +54,7 @@ class AdminPartnerController extends Controller
         ]);
 
         $partner->update($validated);
+        ActivityLogger::log($request, 'partner.updated', "Cập nhật đối tác: {$partner->name}", 'partner', $partner->id);
 
         return response()->json([
             'message' => 'Đã cập nhật thông tin đối tác.',
@@ -58,8 +62,10 @@ class AdminPartnerController extends Controller
         ]);
     }
 
-    public function destroy(Partner $partner): JsonResponse
+    public function destroy(Request $request, Partner $partner): JsonResponse
     {
+        $name = $partner->name;
+        $id = $partner->id;
         $partner->delete();
 
         // Re-sequence sort_order cleanly 1..N after deletion
@@ -68,8 +74,10 @@ class AdminPartnerController extends Controller
             $item->update(['sort_order' => $index + 1]);
         }
 
+        ActivityLogger::log($request, 'partner.deleted', "Chuyển đối tác vào thùng rác: {$name}", 'partner', $id);
+
         return response()->json([
-            'message' => 'Đã xóa khách hàng / đối tác.',
+            'message' => 'Đã chuyển khách hàng / đối tác vào thùng rác.',
         ]);
     }
 }

@@ -117,7 +117,7 @@ const en = {
   },
   sectors: {
     eyebrow: 'Sector Solutions',
-    title: 'One Platform — Three Core Sectors',
+    title: 'One Platform — Four Core Sectors',
   },
   architecture: {
     title: 'Unified Solution Architecture',

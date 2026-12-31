@@ -62,7 +62,7 @@ export default function SolutionBanner({ t, onExploreSolutions, onRequestPoc }) 
           {b.highlights.map((item) => (
             <div
               key={item.label}
-              className="flex flex-col justify-center rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-4 backdrop-blur-md transition hover:border-uteh-red/50 hover:bg-white/[0.09] lg:flex-row lg:items-center lg:justify-between lg:px-6"
+              className="flex flex-col justify-center rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-4 backdrop-blur-md transition hover:border-uteh-red/50 hover:bg-white/[0.09] lg:flex-row lg:items-center lg:justify-between lg:px-6"
             >
               <span className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {item.value}

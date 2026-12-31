@@ -67,53 +67,69 @@ export default function HeroSection({ settings, lang, t, onOpenVideo }) {
   const currentTicker = liveTelemetry[tickerIdx];
 
   return (
-    <section className="relative overflow-hidden bg-[#070709] text-white">
-      {/* Subtle animated architectural flame ambient light */}
+    <section className="relative overflow-hidden bg-[#05060A] text-white">
+      {/* Subtle cool ice-blue ambient wash on the left */}
       <div
         aria-hidden="true"
-        className="animate-ambient pointer-events-none absolute -right-24 top-0 h-[560px] w-[620px] rounded-full blur-[120px]"
+        className="pointer-events-none absolute -left-32 -top-24 h-[520px] w-[540px] rounded-full opacity-25 blur-[135px]"
+        style={{
+          background: 'radial-gradient(circle, #0EA5E9 0%, #1E3A5F 42%, transparent 72%)',
+        }}
+      />
+      {/* Restrained wine-crimson ambient light on the right */}
+      <div
+        aria-hidden="true"
+        className="animate-ambient pointer-events-none absolute -right-24 top-0 h-[560px] w-[620px] rounded-full blur-[130px]"
         style={{
           background:
-            'radial-gradient(circle at 40% 40%, #D71920 0%, #F26A1B 42%, transparent 72%)',
+            'radial-gradient(circle at 42% 42%, #9E141A 0%, #D71920 35%, transparent 72%)',
         }}
       />
-      {/* Fine enterprise grid lines */}
-      <div
+      {/* Fine architectural arcs beneath the right stage */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-        }}
-      />
+        viewBox="0 0 900 320"
+        className="pointer-events-none absolute -bottom-16 right-0 w-[760px] max-w-full opacity-30"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="utehHeroArc" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0" />
+            <stop offset="45%" stopColor="#38BDF8" stopOpacity="0.55" />
+            <stop offset="82%" stopColor="#D71920" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#D71920" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M20 290 C 260 60, 620 40, 880 260" stroke="url(#utehHeroArc)" strokeWidth="1.4" />
+        <path d="M60 310 C 290 95, 610 75, 860 285" stroke="url(#utehHeroArc)" strokeWidth="0.9" opacity="0.55" />
+      </svg>
 
-      <div className="relative mx-auto max-w-[1280px] px-6 pb-16 pt-20 lg:pb-20 lg:pt-24">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+      <div className="relative mx-auto max-w-[1280px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-24">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Left Copy Column */}
-          <div className="animate-panel-in flex flex-col gap-6 lg:col-span-7">
-            <h1 className="m-0 text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl lg:text-[60px]">
+          <div className="animate-panel-in flex flex-col gap-5 sm:gap-6 lg:col-span-7">
+            <h1 className="m-0 text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white sm:text-5xl lg:text-[60px]">
               {t.hero.titleBefore}
-              <span className="whitespace-nowrap text-[#FF3B42]">{t.hero.titlePolice}</span>,{' '}
-              <span className="whitespace-nowrap text-[#FF7A29]">{t.hero.titleHealth}</span>
+              <span className="uteh-fire-text whitespace-nowrap">{t.hero.titlePolice}</span>,{' '}
+              <span className="text-sky-300 whitespace-nowrap">{t.hero.titleHealth}</span>
               {t.hero.titleAfter}
             </h1>
 
-            <p className="m-0 max-w-[56ch] text-lg leading-[1.65] text-zinc-300 sm:text-[19px]">
+            <p className="m-0 max-w-[56ch] text-[15.5px] leading-[1.65] text-zinc-300 sm:text-[19px]">
               {t.hero.subtitle}
             </p>
 
-            <div className="mt-1 flex flex-wrap items-center gap-3.5">
+            <div className="mt-1 flex flex-wrap items-center gap-3">
               <a
                 href="/dang-ky-tu-van"
-                className="rounded-full bg-uteh-red px-7 py-3.5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(215,25,32,0.38)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#b8141a]"
+                className="w-full rounded-full bg-uteh-red px-6 py-3 text-center text-[14.5px] font-bold text-white shadow-[0_8px_24px_rgba(215,25,32,0.38)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#b8141a] sm:w-auto sm:px-7 sm:py-3.5 sm:text-[15px]"
               >
                 {t.hero.ctaConsult}
               </a>
               <a
                 href="/docs/UTEH-Ho-So-Nang-Luc-2026.pdf"
                 download="UTEH-Ho-So-Nang-Luc-2026.pdf"
-                className="rounded-full border border-white/30 bg-white/[0.04] px-6 py-3.5 text-[15px] font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10"
+                className="w-full rounded-full border border-white/30 bg-white/[0.04] px-6 py-3 text-center text-[14.5px] font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10 sm:w-auto sm:py-3.5 sm:text-[15px]"
               >
                 {t.hero.ctaProfile}
               </a>

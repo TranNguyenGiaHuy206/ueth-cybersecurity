@@ -1,15 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import UtehLogo from '../common/UtehLogo';
 
 function ChevronDown({ open }) {
-  const handleSectionLink = (e, href) => {
-    setOpenMenu(null);
-    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
-      e.preventDefault();
-      onNavigateHome(href);
-    }
-  };
-
   return (
     <svg
       width="14"
@@ -34,13 +26,55 @@ export default function HeaderNav({
   onOpenSearch,
   onOpenContact,
   onNavigateHome,
+  onOpenSolution,
   isContactPage = false,
   t,
 }) {
   const [openMenu, setOpenMenu] = useState(null);
   const [langOpen, setLangOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState(null);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+
+  // Smart mobile-friendly sticky header: hide on scroll down, reveal on scroll up
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (mobileOpen || y < 120) {
+        setHiddenOnScroll(false);
+      } else if (y > lastY + 8) {
+        setHiddenOnScroll(true);
+      } else if (y < lastY - 8) {
+        setHiddenOnScroll(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobileOpen]);
 
   const isEn = lang === 'en';
+
+  // Close mobile drawer on Escape or resize to desktop
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileOpen]);
 
   const languages = [
     { code: 'vi', short: 'VI', label: 'Tiếng Việt' },
@@ -48,33 +82,6 @@ export default function HeaderNav({
   ];
 
   const navItems = [
-    {
-      id: 'solutions',
-      label: t.nav.solutions,
-      href: '/giai-phap',
-      items: [
-        {
-          label: t.demo.sectors.police,
-          desc: isEn ? 'Connected case data & real-time GIS command' : 'Dữ liệu liên thông & trung tâm chỉ huy GIS',
-          href: '/linh-vuc',
-        },
-        {
-          label: t.demo.sectors.health,
-          desc: isEn ? 'Smart hospitals, HIS/EMR & NMS monitoring' : 'Bệnh viện thông minh, HIS/EMR & giám sát NMS',
-          href: '/linh-vuc',
-        },
-        {
-          label: t.demo.sectors.cyber,
-          desc: isEn ? 'EDR/XDR, DLP & 24/7 managed SOC/SIEM' : 'Phòng thủ EDR/XDR, DLP & SOC/SIEM 24/7',
-          href: '/linh-vuc',
-        },
-        {
-          label: t.architecture.title,
-          desc: isEn ? 'Unified 4-tier platformization framework' : 'Khung kiến trúc hợp nhất 4 tầng bảo mật',
-          href: '/giai-phap',
-        },
-      ],
-    },
     {
       id: 'sectors',
       label: t.nav.sectors,
@@ -84,16 +91,27 @@ export default function HeaderNav({
           label: t.demo.sectors.police,
           desc: isEn ? 'Provincial & municipal public safety agencies' : 'Lực lượng Công an cấp tỉnh & cơ quan hành chính',
           href: '/linh-vuc',
+          sector: 'police',
         },
         {
           label: t.demo.sectors.health,
           desc: isEn ? 'Public hospitals, clinics & regional health depts' : 'Bệnh viện đa khoa, chuyên khoa & Sở Y tế',
           href: '/linh-vuc',
+          sector: 'health',
         },
         {
           label: t.demo.sectors.cyber,
           desc: isEn ? 'Critical infrastructure & enterprise networks' : 'Hạ tầng trọng yếu & khối doanh nghiệp lớn',
           href: '/linh-vuc',
+          sector: 'cyber',
+        },
+        {
+          label: isEn ? 'Enterprise Digital Transformation' : 'Chuyển đổi số cho doanh nghiệp',
+          desc: isEn
+            ? 'Transport fleets, SMEs & service businesses'
+            : 'Doanh nghiệp vận tải, dịch vụ & khối doanh nghiệp vừa/lớn',
+          href: '/linh-vuc',
+          sector: 'enterprise',
         },
       ],
     },
@@ -165,8 +183,19 @@ export default function HeaderNav({
     },
   ];
 
-  const handleSectionLink = (e, href) => {
+  const handleSectionLink = (e, href, sector, solutionKeyword) => {
     setOpenMenu(null);
+    setMobileOpen(false);
+    if (solutionKeyword && onOpenSolution) {
+      e.preventDefault();
+      onOpenSolution(solutionKeyword);
+      return;
+    }
+    if (sector) {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('uteh:select-sector', { detail: sector }));
+      }, isContactPage ? 120 : 0);
+    }
     if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
       e.preventDefault();
       onNavigateHome(href);
@@ -174,15 +203,20 @@ export default function HeaderNav({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-uteh-border/90 bg-white/95 shadow-[0_1px_12px_rgba(11,11,13,0.05)] backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1340px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:flex-nowrap lg:px-6">
-        <div className="shrink-0 select-none text-uteh-dark">
-          <UtehLogo />
+    <header
+      className={`sticky top-0 z-40 border-b border-white/10 bg-[#05060A]/95 shadow-[0_4px_24px_rgba(0,0,0,0.5)] backdrop-blur-md transition-transform duration-300 lg:translate-y-0 ${
+        hiddenOnScroll ? '-translate-y-full' : 'translate-y-0'
+      }`}
+    >
+      <div className="mx-auto flex h-[60px] max-w-[1340px] items-center justify-between gap-2 px-4 lg:h-auto lg:px-6 lg:py-3">
+        <div className="shrink-0 select-none text-white">
+          <UtehLogo dark />
         </div>
 
+        {/* Desktop Nav */}
         <nav
           aria-label={t.nav.mainMenuAria}
-          className="flex flex-wrap items-center gap-0.5 text-[14px] font-semibold lg:flex-nowrap"
+          className="hidden items-center gap-0.5 text-[14px] font-semibold lg:flex lg:flex-nowrap"
         >
           <a
             href="/"
@@ -195,21 +229,13 @@ export default function HeaderNav({
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="inline-flex items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-uteh-dark transition hover:bg-uteh-lightGray hover:text-uteh-red xl:px-3.5"
+            className="inline-flex items-center whitespace-nowrap rounded-lg px-2 py-2 text-zinc-200 transition hover:bg-white/10 hover:text-white xl:px-3"
           >
             {isEn ? 'Home' : 'Trang chủ'}
           </a>
           {navItems.map((item) => {
             const isOpen = openMenu === item.id;
-            const handleSectionLink = (e, href) => {
-    setOpenMenu(null);
-    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
-      e.preventDefault();
-      onNavigateHome(href);
-    }
-  };
-
-  return (
+            return (
               <div
                 key={item.id}
                 className="relative"
@@ -218,8 +244,8 @@ export default function HeaderNav({
               >
                 <a
                   href={item.href}
-                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 transition xl:px-3.5 ${
-                    isOpen ? 'bg-uteh-lightGray text-uteh-red' : 'text-uteh-dark hover:text-uteh-red'
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 transition xl:px-3 ${
+                    isOpen ? 'bg-white/10 text-white' : 'text-zinc-200 hover:bg-white/5 hover:text-white'
                   }`}
                   onClick={(e) => handleSectionLink(e, item.href)}
                 >
@@ -229,38 +255,44 @@ export default function HeaderNav({
 
                 {isOpen && (
                   <div className="absolute left-0 top-full z-50 w-[560px] max-w-[90vw] pt-2">
-                    <div className="grid grid-cols-12 overflow-hidden rounded-2xl border border-uteh-border bg-white shadow-[0_20px_50px_rgba(11,11,13,0.14)]">
+                    <div className="grid grid-cols-12 overflow-hidden rounded-2xl border border-white/15 bg-[#0C1018] shadow-[0_24px_60px_rgba(0,0,0,0.72)] backdrop-blur-xl">
                       <div className="col-span-7 flex flex-col gap-1 p-3">
                         {item.items.map((sub) => (
                           <a
                             key={sub.label}
                             href={sub.href}
-                            onClick={(e) => handleSectionLink(e, sub.href)}
-                            className="group rounded-xl px-3.5 py-2.5 transition hover:bg-uteh-lightGray"
+                            onClick={(e) => handleSectionLink(e, sub.href, sub.sector, sub.solutionKeyword)}
+                            className="group rounded-xl px-3.5 py-2.5 transition hover:bg-white/[0.07]"
                           >
-                            <div className="text-sm font-bold text-uteh-dark group-hover:text-uteh-red">
+                            <div className="text-sm font-bold text-white group-hover:text-sky-300">
                               {sub.label}
                             </div>
-                            <div className="mt-0.5 text-xs font-normal leading-snug text-uteh-muted">
+                            <div className="mt-0.5 text-xs font-normal leading-snug text-zinc-400">
                               {sub.desc}
                             </div>
                           </a>
                         ))}
                       </div>
 
-                      <div className="col-span-5 flex flex-col justify-between bg-[#0B0B0D] p-5 text-white">
+                      <div
+                        className="col-span-5 flex flex-col justify-between border-l border-white/10 p-5 text-white"
+                        style={{
+                          background:
+                            'linear-gradient(155deg, rgba(14,165,233,0.14) 0%, #16070B 52%, #4C0C14 100%)',
+                        }}
+                      >
                         <div>
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-uteh-redLight">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
                             {t.nav.featuredCalloutLabel}
                           </div>
-                          <div className="mt-2 text-sm font-extrabold leading-snug">
+                          <div className="mt-2 text-sm font-extrabold leading-snug text-white">
                             {t.nav.featuredCalloutTitle}
                           </div>
                         </div>
                         <a
                           href="/tai-nguyen"
                           onClick={(e) => handleSectionLink(e, '/tai-nguyen')}
-                          className="mt-4 inline-block text-xs font-bold text-white underline hover:text-uteh-redLight"
+                          className="mt-4 inline-block text-xs font-bold text-white underline hover:text-sky-300"
                         >
                           {t.nav.featuredCalloutCta}
                         </a>
@@ -273,12 +305,13 @@ export default function HeaderNav({
           })}
         </nav>
 
+        {/* Right Controls */}
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label={t.nav.searchAria}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-uteh-border bg-white text-uteh-dark transition hover:border-uteh-dark"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-zinc-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white lg:h-10 lg:w-10"
           >
             <svg
               width="17"
@@ -294,8 +327,9 @@ export default function HeaderNav({
             </svg>
           </button>
 
+          {/* Desktop language dropdown */}
           <div
-            className="relative"
+            className="relative hidden lg:block"
             onMouseEnter={() => setLangOpen(true)}
             onMouseLeave={() => setLangOpen(false)}
           >
@@ -305,7 +339,7 @@ export default function HeaderNav({
               aria-haspopup="listbox"
               aria-expanded={langOpen}
               aria-label={t.nav.selectLangAria}
-              className="flex h-10 items-center gap-1 rounded-lg border border-uteh-border bg-white px-2.5 text-xs font-bold text-uteh-dark transition hover:border-uteh-dark"
+              className="flex h-10 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 text-xs font-bold text-zinc-200 transition hover:border-white/40 hover:bg-white/10 hover:text-white"
             >
               <svg
                 width="15"
@@ -315,7 +349,7 @@ export default function HeaderNav({
                 stroke="currentColor"
                 strokeWidth="2"
                 aria-hidden="true"
-                className="text-uteh-muted"
+                className="text-zinc-400"
               >
                 <circle cx="12" cy="12" r="10" />
                 <path d="M2 12h20" />
@@ -331,18 +365,10 @@ export default function HeaderNav({
                 aria-label={t.nav.langListAria}
                 className="absolute right-0 top-full z-50 min-w-[168px] pt-1.5"
               >
-                <div className="rounded-xl border border-uteh-border bg-white p-1.5 shadow-[0_12px_32px_rgba(11,11,13,0.12)]">
+                <div className="rounded-xl border border-white/15 bg-[#0C1018] p-1.5 shadow-[0_16px_38px_rgba(0,0,0,0.65)]">
                   {languages.map((item) => {
                     const active = lang === item.code;
-                    const handleSectionLink = (e, href) => {
-    setOpenMenu(null);
-    if (isContactPage && onNavigateHome && (href.startsWith('#') || href.startsWith('/'))) {
-      e.preventDefault();
-      onNavigateHome(href);
-    }
-  };
-
-  return (
+                    return (
                       <button
                         key={item.code}
                         type="button"
@@ -354,12 +380,12 @@ export default function HeaderNav({
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${
                           active
-                            ? 'bg-uteh-lightGray font-bold text-uteh-red'
-                            : 'font-medium text-uteh-dark hover:bg-uteh-lightGray hover:text-uteh-red'
+                            ? 'bg-white/10 font-bold text-white'
+                            : 'font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white'
                         }`}
                       >
                         <span className="flex items-center gap-2">
-                          <span className="text-xs font-bold uppercase text-uteh-muted">
+                          <span className="text-xs font-bold uppercase text-sky-400">
                             {item.short}
                           </span>
                           <span>{item.label}</span>
@@ -373,7 +399,7 @@ export default function HeaderNav({
                             stroke="currentColor"
                             strokeWidth="2.8"
                             aria-hidden="true"
-                            className="text-uteh-red"
+                            className="text-sky-400"
                           >
                             <path d="M20 6 9 17l-5-5" />
                           </svg>
@@ -386,11 +412,12 @@ export default function HeaderNav({
             )}
           </div>
 
+          {/* Desktop Contact CTA */}
           {isContactPage ? (
             <button
               type="button"
               onClick={onNavigateHome}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a]"
+              className="hidden h-10 items-center gap-1.5 rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a] lg:inline-flex"
             >
               <span>{isEn ? '← Home' : '← Trang chủ'}</span>
             </button>
@@ -403,13 +430,130 @@ export default function HeaderNav({
                   onOpenContact();
                 }
               }}
-              className="inline-flex h-10 items-center rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a]"
+              className="hidden h-10 items-center rounded-full bg-uteh-red px-4 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.28)] transition hover:bg-[#b8141a] lg:inline-flex"
             >
               {isEn ? 'Contact' : 'Liên hệ'}
             </a>
           )}
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? (isEn ? 'Close menu' : 'Đóng menu') : (isEn ? 'Open menu' : 'Mở menu')}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white transition hover:bg-white/15 lg:hidden"
+          >
+            {mobileOpen ? (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Drawer Menu */}
+      {mobileOpen && (
+        <div className="max-h-[calc(100vh-60px)] overflow-y-auto border-t border-white/10 bg-[#080B12] px-4 pb-6 pt-3 shadow-2xl lg:hidden">
+          <div className="flex flex-col gap-1">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                if (onNavigateHome) {
+                  onNavigateHome();
+                } else {
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="rounded-xl px-3.5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              {isEn ? 'Home' : 'Trang chủ'}
+            </a>
+
+            {navItems.map((item) => {
+              const expanded = mobileGroup === item.id;
+              return (
+                <div key={item.id} className="rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                  <button
+                    type="button"
+                    onClick={() => setMobileGroup(expanded ? null : item.id)}
+                    className="flex w-full items-center justify-between px-3.5 py-3 text-left text-sm font-bold text-white"
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown open={expanded} />
+                  </button>
+                  {expanded && (
+                    <div className="flex flex-col gap-1 border-t border-white/10 px-2 pb-2 pt-1.5">
+                      {item.items.map((sub) => (
+                        <a
+                          key={sub.label}
+                          href={sub.href}
+                          onClick={(e) => handleSectionLink(e, sub.href, sub.sector, sub.solutionKeyword)}
+                          className="rounded-lg px-3 py-2.5 transition hover:bg-white/10"
+                        >
+                          <div className="text-[13.5px] font-bold text-sky-300">{sub.label}</div>
+                          <div className="mt-0.5 text-xs text-zinc-400">{sub.desc}</div>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+            <div className="inline-flex rounded-lg border border-white/15 bg-white/[0.04] p-1">
+              {languages.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => onSelectLang(item.code)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-bold transition ${
+                    lang === item.code ? 'bg-sky-500/25 text-sky-300' : 'text-zinc-400'
+                  }`}
+                >
+                  {item.short}
+                </button>
+              ))}
+            </div>
+
+            {isContactPage ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigateHome?.();
+                }}
+                className="flex-1 rounded-full bg-uteh-red px-4 py-2.5 text-center text-xs font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.3)]"
+              >
+                {isEn ? '← Back Home' : '← Về trang chủ'}
+              </button>
+            ) : (
+              <a
+                href={onOpenContact ? '/lien-he' : '/dang-ky-tu-van'}
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  if (onOpenContact) {
+                    e.preventDefault();
+                    onOpenContact();
+                  }
+                }}
+                className="flex-1 rounded-full bg-uteh-red px-4 py-2.5 text-center text-xs font-bold text-white shadow-[0_4px_14px_rgba(215,25,32,0.3)]"
+              >
+                {isEn ? 'Contact Us' : 'Liên hệ tư vấn'}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

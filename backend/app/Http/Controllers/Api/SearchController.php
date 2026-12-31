@@ -29,6 +29,7 @@ class SearchController extends Controller
                     ->orWhere('title_en', 'like', $like);
             })
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(10)
             ->get();
 

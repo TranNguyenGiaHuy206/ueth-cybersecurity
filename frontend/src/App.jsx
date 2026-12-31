@@ -20,17 +20,17 @@ import SolutionBanner from './components/sections/SolutionBanner';
 import FeaturedResources from './components/sections/FeaturedResources';
 import ChallengesSection from './components/sections/ChallengesSection';
 import SectorTabsSection from './components/sections/SectorTabsSection';
-import ArchitectureSection from './components/sections/ArchitectureSection';
 import TestimonialsSection from './components/sections/TestimonialsSection';
 import DemoPocSection from './components/sections/DemoPocSection';
 import UseCasesSection from './components/sections/UseCasesSection';
 import BlogResourcesSection from './components/sections/BlogResourcesSection';
+import FaqSection from './components/sections/FaqSection';
 import NextStepBand from './components/sections/NextStepBand';
 import { useLandingData } from './hooks/useLandingData';
 import { useLanguage } from './hooks/useLanguage';
+import { getResources } from './services/landingService';
 
 const SECTION_PATHS = new Set([
-  '/giai-phap',
   '/linh-vuc',
   '/dich-vu',
   '/tai-nguyen',
@@ -166,6 +166,35 @@ export default function App() {
     }
   }, [isAdminRoute, isContactRoute]);
 
+  const openSolutionByKeyword = async (keyword) => {
+    const key = String(keyword || '').toLowerCase();
+    const localMatch = [
+      ...(Array.isArray(data.featured_resources) ? data.featured_resources : []),
+      ...(Array.isArray(data.posts) ? data.posts : []),
+    ].find((r) => String(r.title_vi || '').toLowerCase().includes(key));
+
+    if (localMatch) {
+      if (isContactRoute) navigateTo('/');
+      setSelectedResource(localMatch);
+      return;
+    }
+
+    try {
+      const res = await getResources();
+      const found = (res?.data || []).find((r) =>
+        String(r.title_vi || '').toLowerCase().includes(key)
+      );
+      if (found) {
+        if (isContactRoute) navigateTo('/');
+        setSelectedResource(found);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+    navigateTo('/tai-nguyen');
+  };
+
   if (isAdminRoute) {
     return <AdminApp onBackHome={() => navigateTo('/')} />;
   }
@@ -175,11 +204,13 @@ export default function App() {
       <>
         <ContactPage
           settings={data.settings}
+          footerConfig={data.footer}
           lang={lang}
           onSelectLang={setLang}
           t={t}
           onBackHome={(targetHash) => navigateTo(targetHash ? `/${targetHash}` : '/')}
           onOpenSearch={() => setSearchOpen(true)}
+          onOpenSolution={openSolutionByKeyword}
           onOpenIncident={() => setIncidentOpen(true)}
           onOpenLegal={setLegalDoc}
         />
@@ -228,7 +259,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-white text-uteh-dark">
+    <div className="min-h-screen w-full bg-[#05060A] text-uteh-dark">
       <ScrollProgressBar />
 
       {landingError && !landingLoading && (
@@ -255,10 +286,11 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenContact={() => navigateTo('/lien-he')}
         onNavigateHome={() => navigateTo('/')}
+        onOpenSolution={openSolutionByKeyword}
         t={t}
       />
 
-      <main>
+      <main className="bg-[#05060A]">
         {(() => {
           const sectionMap = {
             hero: (
@@ -307,11 +339,6 @@ export default function App() {
                 <SectorTabsSection lang={lang} t={t} />
               </RevealOnScroll>
             ),
-            architecture: (
-              <RevealOnScroll key="architecture">
-                <ArchitectureSection lang={lang} t={t} />
-              </RevealOnScroll>
-            ),
             testimonials: (
               <RevealOnScroll key="testimonials">
                 <TestimonialsSection items={data.testimonials} lang={lang} t={t} />
@@ -346,6 +373,11 @@ export default function App() {
                 />
               </RevealOnScroll>
             ),
+            faq: (
+              <RevealOnScroll key="faq">
+                <FaqSection items={data.faqs} lang={lang} />
+              </RevealOnScroll>
+            ),
             next_step: (
               <RevealOnScroll key="next_step">
                 <NextStepBand t={t} onOpenContact={() => navigateTo('/lien-he')} />
@@ -366,6 +398,7 @@ export default function App() {
 
       <Footer
         settings={data.settings}
+        footerConfig={data.footer}
         lang={lang}
         t={t}
         onOpenLegal={setLegalDoc}
@@ -425,10 +458,11 @@ export default function App() {
         <button
           type="button"
           onClick={() => navigateTo('/admin')}
-          className="fixed bottom-20 left-6 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-uteh-dark/95 px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_28px_rgba(11,11,13,0.28)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-uteh-red"
+          className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-uteh-dark/95 px-3.5 py-2 text-[11px] font-bold text-white shadow-[0_10px_28px_rgba(11,11,13,0.32)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-uteh-red sm:bottom-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-xs"
         >
           <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-          <span>{lang === 'en' ? '← Back to Admin Panel' : '← Quay lại trang quản lý'}</span>
+          <span className="sm:hidden">{lang === 'en' ? 'Admin' : '← Admin'}</span>
+          <span className="hidden sm:inline">{lang === 'en' ? '← Back to Admin Panel' : '← Quay lại trang quản lý'}</span>
         </button>
       )}
     </div>

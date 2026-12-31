@@ -24,11 +24,13 @@ function isValidEmailFormat(email) {
 
 export default function ContactPage({
   settings,
+  footerConfig,
   lang,
   onSelectLang,
   t,
   onBackHome,
   onOpenSearch,
+  onOpenSolution,
   onOpenIncident,
   onOpenLegal,
 }) {
@@ -45,6 +47,7 @@ export default function ContactPage({
     : settings?.office_address || '';
   const hotline = settings?.hotline || '';
   const emailContact = settings?.contact_email || '';
+  const mapQuery = encodeURIComponent(officeAddress || '103A Nguyễn Đình Chiểu, Quảng Ngãi');
 
   const subjects = [
     { value: 'pricing', label: isEn ? 'Pricing & Quotation' : 'Báo giá giải pháp' },
@@ -165,7 +168,7 @@ export default function ContactPage({
   };
 
   return (
-    <div className="min-h-screen w-full bg-white text-uteh-dark">
+    <div className="min-h-screen w-full bg-[#05060A] text-white">
       <AnnouncementBar
         text={isEn ? t.announcementText : settings.announcement_text}
         ctaLabel={t.announcementCta}
@@ -178,24 +181,31 @@ export default function ContactPage({
         onSelectLang={onSelectLang}
         onOpenSearch={onOpenSearch}
         onNavigateHome={onBackHome}
+        onOpenSolution={onOpenSolution}
         onOpenContact={() => {}}
         isContactPage
         t={t}
       />
 
-      <main>
-        {/* Dark Hero Band */}
-        <section className="relative overflow-hidden bg-uteh-dark px-6 py-16 text-white sm:py-20">
+      <main className="bg-[#05060A]">
+        {/* Dark 3-color Hero Band (Obsidian + Wine Red + Ice Blue) */}
+        <section className="relative overflow-hidden bg-[#05060A] px-6 py-16 text-white sm:py-20">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-uteh-red/20 blur-3xl"
+            className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full opacity-35 blur-[110px]"
+            style={{ background: 'radial-gradient(circle, #8E141C 0%, transparent 72%)' }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full opacity-25 blur-[110px]"
+            style={{ background: 'radial-gradient(circle, #38BDF8 0%, transparent 72%)' }}
           />
           <div className="relative mx-auto max-w-[1280px]">
             <div className="mb-4 flex items-center gap-2 text-sm text-zinc-400">
               <button
                 type="button"
                 onClick={onBackHome}
-                className="transition hover:text-white"
+                className="transition hover:text-sky-300"
               >
                 {isEn ? 'Home' : 'Trang chủ'}
               </button>
@@ -206,13 +216,17 @@ export default function ContactPage({
             </div>
 
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-[720px]">
-                <span className="inline-flex items-center gap-2 rounded-full border border-uteh-red/40 bg-uteh-red/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#FCA5A5]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-uteh-red" />
+              <div className="max-w-[740px]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-sky-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
                   {isEn ? 'Direct Communication' : 'Kênh liên hệ trực tiếp'}
                 </span>
                 <h1 className="mt-4 m-0 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-5xl">
-                  {isEn ? 'Contact UTEH' : 'Liên hệ với UTEH'}
+                  {isEn ? (
+                    <>Contact <span className="uteh-fire-text">UTEH</span></>
+                  ) : (
+                    <>Liên hệ với <span className="uteh-fire-text">UTEH</span></>
+                  )}
                 </h1>
                 <p className="mt-4 text-base leading-relaxed text-zinc-300">
                   {isEn
@@ -224,84 +238,89 @@ export default function ContactPage({
               <button
                 type="button"
                 onClick={onOpenIncident}
-                className="self-start rounded-full border border-uteh-red/60 bg-uteh-red/15 px-6 py-3 text-sm font-bold text-[#FCA5A5] transition hover:bg-uteh-red hover:text-white lg:self-auto"
+                className="self-start rounded-full border border-red-500/60 bg-red-600/15 px-6 py-3 text-sm font-bold text-rose-200 shadow-[0_6px_22px_rgba(215,25,32,0.22)] transition hover:bg-uteh-red hover:text-white lg:self-auto"
               >
                 {isEn ? '24/7 Emergency Response →' : 'Ứng cứu sự cố khẩn 24/7 →'}
               </button>
             </div>
           </div>
+          <div className="uteh-divider-beam absolute inset-x-0 bottom-0" aria-hidden="true" />
         </section>
 
         {/* Contact Info Cards */}
         <RevealOnScroll>
-          <section className="bg-uteh-lightGray px-6 py-12">
-          <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-5 md:grid-cols-3">
-            <div className="flex flex-col gap-3 rounded-2xl border border-uteh-border bg-white p-6 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-uteh-red">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
+          <section className="relative bg-[#05060A] px-6 py-12">
+            <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="uteh-card-violet flex flex-col gap-3 rounded-2xl p-6 transition duration-300 hover:-translate-y-1">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/15 text-sky-300">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
+                <h2 className="m-0 text-base font-extrabold text-white">
+                  {isEn ? 'Headquarters' : 'Văn phòng trụ sở'}
+                </h2>
+                <p className="m-0 text-sm leading-relaxed text-zinc-300">{officeAddress}</p>
               </div>
-              <h2 className="m-0 text-base font-extrabold text-uteh-dark">
-                {isEn ? 'Headquarters' : 'Văn phòng trụ sở'}
-              </h2>
-              <p className="m-0 text-sm leading-relaxed text-uteh-muted">{officeAddress}</p>
-            </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-uteh-border bg-white p-6 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-uteh-red">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
+              <div className="uteh-card-violet flex flex-col gap-3 rounded-2xl p-6 transition duration-300 hover:-translate-y-1">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/35 bg-red-500/15 text-rose-400">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </div>
+                <h2 className="m-0 text-base font-extrabold text-white">
+                  {isEn ? 'Hotline (24/7)' : 'Hotline tư vấn & SOC 24/7'}
+                </h2>
+                <a
+                  href={`tel:${hotline.replace(/\s+/g, '')}`}
+                  className="text-lg font-extrabold text-sky-300 hover:text-white hover:underline"
+                >
+                  {hotline}
+                </a>
+                <span className="text-xs text-zinc-400">
+                  {isEn ? 'Mon–Fri: 08:00–17:30 · SOC: 24/7/365' : 'T2–T6: 08:00–17:30 · Trực SOC: 24/7/365'}
+                </span>
               </div>
-              <h2 className="m-0 text-base font-extrabold text-uteh-dark">
-                {isEn ? 'Hotline (24/7)' : 'Hotline tư vấn & SOC 24/7'}
-              </h2>
-              <a
-                href={`tel:${hotline.replace(/\s+/g, '')}`}
-                className="text-lg font-extrabold text-uteh-red hover:underline"
-              >
-                {hotline}
-              </a>
-              <span className="text-xs text-uteh-muted">
-                {isEn ? 'Mon–Fri: 08:00–17:30 · SOC: 24/7/365' : 'T2–T6: 08:00–17:30 · Trực SOC: 24/7/365'}
-              </span>
-            </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-uteh-border bg-white p-6 shadow-sm">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-uteh-red">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
+              <div className="uteh-card-violet flex flex-col gap-3 rounded-2xl p-6 transition duration-300 hover:-translate-y-1">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-400/35 bg-rose-500/15 text-rose-300">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </div>
+                <h2 className="m-0 text-base font-extrabold text-white">
+                  {isEn ? 'Work Email' : 'Email liên hệ'}
+                </h2>
+                <a
+                  href={`mailto:${emailContact}`}
+                  className="text-base font-bold text-rose-400 hover:text-sky-300 hover:underline"
+                >
+                  {emailContact}
+                </a>
+                <span className="text-xs text-zinc-400">
+                  {isEn ? 'Response within 2 business hours.' : 'Phản hồi trong vòng 2 giờ làm việc.'}
+                </span>
               </div>
-              <h2 className="m-0 text-base font-extrabold text-uteh-dark">
-                {isEn ? 'Work Email' : 'Email liên hệ'}
-              </h2>
-              <a
-                href={`mailto:${emailContact}`}
-                className="text-base font-bold text-uteh-red hover:underline"
-              >
-                {emailContact}
-              </a>
-              <span className="text-xs text-uteh-muted">
-                {isEn ? 'Response within 2 business hours.' : 'Phản hồi trong vòng 2 giờ làm việc.'}
-              </span>
             </div>
-          </div>
-        </section>
+          </section>
         </RevealOnScroll>
 
         {/* Dedicated Contact Form + Map */}
         <RevealOnScroll delay={80}>
-        <section className="px-6 py-16">
+        <section className="relative bg-[#05060A] px-6 pb-20 pt-8">
           <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="rounded-2xl border border-uteh-border bg-white p-7 shadow-sm sm:p-9 lg:col-span-7">
-              <h2 className="m-0 text-2xl font-extrabold text-uteh-dark">
+            <div className="rounded-2xl border border-white/15 bg-[#090D16] p-7 shadow-2xl sm:p-9 lg:col-span-7">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-sky-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                <span>{isEn ? 'DIRECT INQUIRY' : 'BIỂU MẪU LIÊN HỆ'}</span>
+              </div>
+              <h2 className="mt-2 m-0 text-2xl font-extrabold text-white">
                 {isEn ? 'Send a direct message' : 'Gửi tin nhắn liên hệ'}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-uteh-muted">
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                 {isEn
                   ? 'Separate from PoC demo bookings — use this form for quotations, partnerships, or general inquiries.'
                   : 'Dành cho báo giá, trao đổi hợp tác, hỗ trợ kỹ thuật hoặc câu hỏi chung.'}
@@ -309,9 +328,9 @@ export default function ContactPage({
 
               <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4" noValidate>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-zinc-200">
                     <span>
-                      {isEn ? 'Full name' : 'Họ và tên'} <span className="text-uteh-red">*</span>
+                      {isEn ? 'Full name' : 'Họ và tên'} <span className="text-rose-400">*</span>
                     </span>
                     <input
                       type="text"
@@ -321,20 +340,20 @@ export default function ContactPage({
                       value={form.full_name}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
+                      className={`h-11 rounded-[10px] border bg-[#0E131F] px-3 text-[15px] font-normal text-white placeholder-zinc-500 outline-none transition ${
                         errors.full_name
-                          ? 'border-uteh-red bg-red-50/40'
-                          : 'border-zinc-300 focus:border-uteh-red'
+                          ? 'border-red-500 bg-red-500/10'
+                          : 'border-white/15 focus:border-sky-400'
                       }`}
                     />
                     {errors.full_name && (
-                      <span className="text-xs font-medium text-uteh-red">{errors.full_name[0]}</span>
+                      <span className="text-xs font-medium text-rose-400">{errors.full_name[0]}</span>
                     )}
                   </label>
 
-                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-zinc-200">
                     <span>
-                      {isEn ? 'Email' : 'Email liên hệ'} <span className="text-uteh-red">*</span>
+                      {isEn ? 'Email' : 'Email liên hệ'} <span className="text-rose-400">*</span>
                     </span>
                     <input
                       type="email"
@@ -344,24 +363,24 @@ export default function ContactPage({
                       value={form.email}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
+                      className={`h-11 rounded-[10px] border bg-[#0E131F] px-3 text-[15px] font-normal text-white placeholder-zinc-500 outline-none transition ${
                         errors.email
-                          ? 'border-uteh-red bg-red-50/40'
+                          ? 'border-red-500 bg-red-500/10'
                           : emailIsValid
-                            ? 'border-emerald-500 bg-emerald-50/30 focus:border-emerald-600'
-                            : 'border-zinc-300 focus:border-uteh-red'
+                            ? 'border-emerald-500/70 bg-emerald-500/10'
+                            : 'border-white/15 focus:border-sky-400'
                       }`}
                     />
                     {errors.email ? (
-                      <span className="text-xs font-medium text-uteh-red">{errors.email[0]}</span>
+                      <span className="text-xs font-medium text-rose-400">{errors.email[0]}</span>
                     ) : emailIsValid ? (
-                      <span className="text-xs font-medium text-emerald-700">
+                      <span className="text-xs font-medium text-emerald-400">
                         ✓ {isEn ? 'Valid email.' : 'Email hợp lệ.'}
                       </span>
                     ) : null}
                   </label>
 
-                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-zinc-200">
                     <span>{isEn ? 'Phone number' : 'Số điện thoại'}</span>
                     <input
                       type="tel"
@@ -371,29 +390,29 @@ export default function ContactPage({
                       value={form.phone}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      className={`h-11 rounded-[10px] border px-3 text-[15px] font-normal outline-none transition ${
+                      className={`h-11 rounded-[10px] border bg-[#0E131F] px-3 text-[15px] font-normal text-white placeholder-zinc-500 outline-none transition ${
                         errors.phone
-                          ? 'border-uteh-red bg-red-50/40'
-                          : 'border-zinc-300 focus:border-uteh-red'
+                          ? 'border-red-500 bg-red-500/10'
+                          : 'border-white/15 focus:border-sky-400'
                       }`}
                     />
                     {errors.phone && (
-                      <span className="text-xs font-medium text-uteh-red">{errors.phone[0]}</span>
+                      <span className="text-xs font-medium text-rose-400">{errors.phone[0]}</span>
                     )}
                   </label>
 
-                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-zinc-200">
                     <span>
-                      {isEn ? 'Subject' : 'Chủ đề'} <span className="text-uteh-red">*</span>
+                      {isEn ? 'Subject' : 'Chủ đề'} <span className="text-rose-400">*</span>
                     </span>
                     <select
                       name="subject"
                       value={form.subject}
                       onChange={handleChange}
-                      className="h-11 rounded-[10px] border border-zinc-300 bg-white px-3 text-[15px] font-normal outline-none focus:border-uteh-red"
+                      className="h-11 rounded-[10px] border border-white/15 bg-[#0E131F] px-3 text-[15px] font-normal text-white outline-none focus:border-sky-400"
                     >
                       {subjects.map((s) => (
-                        <option key={s.value} value={s.value}>
+                        <option key={s.value} value={s.value} className="bg-[#0E131F] text-white">
                           {s.label}
                         </option>
                       ))}
@@ -401,9 +420,9 @@ export default function ContactPage({
                   </label>
                 </div>
 
-                <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-zinc-200">
                   <span>
-                    {isEn ? 'Message' : 'Nội dung tin nhắn'} <span className="text-uteh-red">*</span>
+                    {isEn ? 'Message' : 'Nội dung tin nhắn'} <span className="text-rose-400">*</span>
                   </span>
                   <textarea
                     name="message"
@@ -416,14 +435,14 @@ export default function ContactPage({
                     value={form.message}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    className={`rounded-[10px] border px-3 py-2.5 text-[15px] font-normal outline-none transition ${
+                    className={`rounded-[10px] border bg-[#0E131F] px-3 py-2.5 text-[15px] font-normal text-white placeholder-zinc-500 outline-none transition ${
                       errors.message
-                        ? 'border-uteh-red bg-red-50/40'
-                        : 'border-zinc-300 focus:border-uteh-red'
+                        ? 'border-red-500 bg-red-500/10'
+                        : 'border-white/15 focus:border-sky-400'
                     }`}
                   />
                   {errors.message && (
-                    <span className="text-xs font-medium text-uteh-red">{errors.message[0]}</span>
+                    <span className="text-xs font-medium text-rose-400">{errors.message[0]}</span>
                   )}
                 </label>
 
@@ -432,8 +451,8 @@ export default function ContactPage({
                     role="status"
                     className={`rounded-xl border px-4 py-3 text-sm font-medium ${
                       statusType === 'success'
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                        : 'border-red-200 bg-red-50 text-uteh-red'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                        : 'border-red-500/40 bg-red-500/10 text-rose-300'
                     }`}
                   >
                     {statusMessage}
@@ -444,7 +463,7 @@ export default function ContactPage({
                   <button
                     type="submit"
                     disabled={submitting || !isFormComplete}
-                    className="rounded-full bg-uteh-red px-7 py-3.5 text-[15px] font-bold text-white transition hover:bg-[#b8141a] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500"
+                    className="rounded-full bg-uteh-red px-7 py-3.5 text-[15px] font-bold text-white shadow-[0_6px_22px_rgba(215,25,32,0.3)] transition hover:bg-[#b8141a] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:shadow-none"
                   >
                     {submitting
                       ? isEn
@@ -455,7 +474,7 @@ export default function ContactPage({
                         : 'Gửi tin nhắn'}
                   </button>
                   {!isFormComplete && !submitting && (
-                    <span className="text-xs font-medium text-uteh-muted">
+                    <span className="text-xs font-medium text-zinc-400">
                       {isEn
                         ? 'Please fill all required fields (*) with a valid email.'
                         : 'Vui lòng nhập đủ (*), email hợp lệ và nội dung tối thiểu 10 ký tự.'}
@@ -466,32 +485,35 @@ export default function ContactPage({
             </div>
 
             <div className="flex flex-col gap-5 lg:col-span-5">
-              <div className="overflow-hidden rounded-2xl border border-uteh-border bg-uteh-lightGray shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#090D16] shadow-2xl">
                 <iframe
                   title={isEn ? 'UTEH Office Map' : 'Bản đồ văn phòng UTEH'}
-                  src={`https://maps.google.com/maps?q=21.033,105.7925&z=15&hl=${isEn ? 'en' : 'vi'}&output=embed`}
+                  src={`https://maps.google.com/maps?q=${mapQuery}&z=15&hl=${isEn ? 'en' : 'vi'}&output=embed`}
                   className="h-[340px] w-full border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
-                <div className="flex items-center justify-between gap-3 bg-white px-5 py-3.5 text-xs">
-                  <span className="font-semibold text-uteh-dark">{officeAddress}</span>
+                <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0C111C] px-5 py-3.5 text-xs">
+                  <span className="font-semibold text-zinc-200">{officeAddress}</span>
                   <a
-                    href="https://www.google.com/maps?q=21.033,105.7925"
+                    href={`https://www.google.com/maps?q=${mapQuery}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="shrink-0 font-bold text-uteh-red hover:underline"
+                    className="shrink-0 font-bold text-sky-300 hover:text-white hover:underline"
                   >
                     {isEn ? 'Open map →' : 'Mở bản đồ →'}
                   </a>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-uteh-border bg-uteh-dark p-6 text-white">
-                <h3 className="m-0 text-base font-extrabold">
+              <div className="uteh-card-fire rounded-2xl border border-white/15 p-6 text-white shadow-2xl">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-rose-200">
+                  {isEn ? 'SUPPORT SCHEDULE' : 'LỊCH TRỰC HỖ TRỢ'}
+                </div>
+                <h3 className="mt-1 m-0 text-base font-extrabold">
                   {isEn ? 'Working Hours' : 'Giờ làm việc & Tiếp nhận'}
                 </h3>
-                <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+                <ul className="mt-3 space-y-2 text-sm text-rose-100/90">
                   <li className="flex justify-between gap-2">
                     <span>{isEn ? 'Monday – Friday' : 'Thứ 2 – Thứ 6'}</span>
                     <strong className="text-white">08:00 – 17:30</strong>
@@ -500,11 +522,11 @@ export default function ContactPage({
                     <span>{isEn ? 'Saturday' : 'Thứ 7'}</span>
                     <strong className="text-white">08:00 – 12:00</strong>
                   </li>
-                  <li className="flex justify-between gap-2 border-t border-white/10 pt-2">
-                    <span className="text-[#FCA5A5]">
+                  <li className="flex justify-between gap-2 border-t border-white/15 pt-2">
+                    <span className="font-semibold text-sky-300">
                       {isEn ? 'SOC Monitoring & IR' : 'Giám sát SOC & Ứng cứu'}
                     </span>
-                    <strong className="text-[#FCA5A5]">24/7 / 365</strong>
+                    <strong className="text-sky-300">24/7 / 365</strong>
                   </li>
                 </ul>
               </div>
@@ -516,6 +538,7 @@ export default function ContactPage({
 
       <Footer
         settings={settings}
+        footerConfig={footerConfig}
         lang={lang}
         t={t}
         onOpenLegal={onOpenLegal}

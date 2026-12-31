@@ -11,7 +11,9 @@ class ResourceController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = ResourceItem::query()->orderByDesc('published_at');
+        $query = ResourceItem::query()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
 
         if ($category = $request->query('category')) {
             $query->where('category', $category);

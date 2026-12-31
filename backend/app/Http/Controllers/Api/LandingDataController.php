@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Admin\AdminFooterController;
 use App\Http\Controllers\Api\Admin\AdminLayoutController;
 use App\Http\Controllers\Controller;
+use App\Models\Faq;
 use App\Models\Partner;
 use App\Models\ResourceItem;
 use App\Models\SiteSetting;
@@ -25,24 +27,33 @@ class LandingDataController extends Controller
         $featuredResources = ResourceItem::query()
             ->where('is_featured', true)
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(3)
             ->get();
 
         $testimonials = Testimonial::query()
             ->where('consent_approved', true)
             ->orderBy('sort_order')
-            ->limit(3)
+            ->orderBy('id')
             ->get();
 
         $useCases = UseCase::query()
+            ->where('is_active', true)
             ->orderBy('sort_order')
-            ->limit(8)
+            ->orderByDesc('id')
             ->get();
 
         $posts = ResourceItem::query()
             ->where('is_featured', false)
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->limit(4)
+            ->get();
+
+        $faqs = Faq::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         return response()->json([
@@ -52,6 +63,8 @@ class LandingDataController extends Controller
             'testimonials' => $testimonials,
             'use_cases' => $useCases,
             'posts' => $posts,
+            'faqs' => $faqs,
+            'footer' => AdminFooterController::getResolvedFooter(),
             'layout' => AdminLayoutController::getResolvedLayout(),
         ]);
     }

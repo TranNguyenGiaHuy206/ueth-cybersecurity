@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PocRequest;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -54,6 +55,7 @@ class AdminPocRequestController extends Controller
         }
 
         $pocRequest->update($validated);
+        ActivityLogger::log($request, 'poc.updated', "Cập nhật đơn PoC: {$pocRequest->full_name} ({$pocRequest->status})", 'poc_request', $pocRequest->id);
 
         return response()->json([
             'message' => 'Đã cập nhật thông tin xử lý đơn PoC.',
@@ -61,12 +63,15 @@ class AdminPocRequestController extends Controller
         ]);
     }
 
-    public function destroy(PocRequest $pocRequest): JsonResponse
+    public function destroy(Request $request, PocRequest $pocRequest): JsonResponse
     {
+        $name = $pocRequest->full_name;
+        $id = $pocRequest->id;
         $pocRequest->delete();
+        ActivityLogger::log($request, 'poc.deleted', "Chuyển đơn PoC vào thùng rác: {$name}", 'poc_request', $id);
 
         return response()->json([
-            'message' => 'Đã xóa đơn đăng ký PoC.',
+            'message' => 'Đã chuyển đơn đăng ký PoC vào thùng rác.',
         ]);
     }
 }

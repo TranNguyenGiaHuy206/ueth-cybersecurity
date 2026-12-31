@@ -152,7 +152,8 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
     Boolean(form.consent_accepted);
 
   return (
-    <section id="dang-ky-tu-van" className="relative overflow-hidden bg-uteh-dark px-6 py-24 text-white">
+    <section id="dang-ky-tu-van" className="relative scroll-mt-20 overflow-hidden bg-[#05060A] px-4 py-16 text-white sm:px-6 sm:py-24">
+      <div className="uteh-divider-beam absolute inset-x-0 top-0" aria-hidden="true" />
       <svg
         width="420"
         height="420"
@@ -176,7 +177,7 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-[20px] border border-[#2A2A2E] bg-uteh-darkCard p-9">
+          <div className="uteh-card-violet flex flex-col gap-4 rounded-[20px] p-6 sm:p-9">
             <h3 className="m-0 text-2xl font-bold">{t.demo.tourTitle}</h3>
             <p className="m-0 flex-1 text-base leading-[1.65] text-zinc-300">{t.demo.tourDesc}</p>
             <button
@@ -188,7 +189,7 @@ export default function DemoPocSection({ lang, t, preferredSector }) {
             </button>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-[20px] bg-white p-9 text-uteh-dark">
+          <div className="flex flex-col gap-4 rounded-[20px] bg-white p-6 text-uteh-dark sm:p-9">
             <h3 className="m-0 text-2xl font-bold">{t.demo.formTitle}</h3>
             <p className="m-0 text-base leading-[1.65] text-uteh-muted">{t.demo.formDesc}</p>
 

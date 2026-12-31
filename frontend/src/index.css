@@ -41,6 +41,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Hide scrollbars cleanly on touch-friendly horizontal swipe pill rows */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom sleek scrollbar matching UTEH dark/crimson palette */
 ::-webkit-scrollbar {
   width: 10px;
@@ -123,6 +132,59 @@
   animation: radar-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* Refined enterprise cybersecurity palette: obsidian + wine red + cool ice-blue */
+.uteh-fire-text {
+  background: linear-gradient(95deg, #ff4d57 0%, #e11d2e 50%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.uteh-divider-beam {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.38) 25%,
+    rgba(215, 25, 32, 0.65) 52%,
+    rgba(148, 163, 184, 0.35) 78%,
+    transparent 100%
+  );
+}
+
+.uteh-divider-beam::after {
+  content: '';
+  position: absolute;
+  inset: -6px 15%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.14) 30%,
+    rgba(215, 25, 32, 0.22) 55%,
+    transparent 100%
+  );
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.uteh-card-violet {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.12) 0%, rgba(30, 41, 59, 0.22) 42%, #090c12 78%),
+    #090c12;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.uteh-card-violet:hover {
+  border-color: rgba(215, 25, 32, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(56, 189, 248, 0.16);
+}
+
+.uteh-card-fire {
+  background: linear-gradient(135deg, #2a070c 0%, #6b0f18 50%, #991620 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-ambient,
@@ -130,4 +192,69 @@
   .animate-radar-ring {
     animation: none !important;
   }
+}
+
+/* Scoped Admin Dark Mode (activated only inside /admin via .uteh-admin-dark) */
+.uteh-admin-dark {
+  background-color: #0b0d14;
+  color: #f4f4f5;
+  color-scheme: dark;
+}
+
+.uteh-admin-dark main {
+  background-color: #0b0d14;
+  color: #f4f4f5;
+}
+
+.uteh-admin-dark main .bg-white {
+  background-color: #121520 !important;
+  color: #f4f4f5 !important;
+}
+
+.uteh-admin-dark main .bg-uteh-lightGray,
+.uteh-admin-dark main .bg-uteh-lightGray\/50,
+.uteh-admin-dark main .bg-uteh-lightGray\/40 {
+  background-color: #191d2b !important;
+}
+
+.uteh-admin-dark main .border-uteh-border,
+.uteh-admin-dark main .border-zinc-300,
+.uteh-admin-dark main .divide-uteh-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: #252a3c !important;
+}
+
+.uteh-admin-dark main .text-uteh-dark {
+  color: #f4f4f5 !important;
+}
+
+.uteh-admin-dark main .text-uteh-muted {
+  color: #9ca3af !important;
+}
+
+.uteh-admin-dark main .text-zinc-700 {
+  color: #d4d4d8 !important;
+}
+
+.uteh-admin-dark main input,
+.uteh-admin-dark main select,
+.uteh-admin-dark main textarea {
+  background-color: #0f121b !important;
+  color: #f4f4f5 !important;
+  border-color: #2b3145 !important;
+}
+
+.uteh-admin-dark main tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.uteh-admin-dark main thead {
+  background-color: #171b28 !important;
+}
+
+.uteh-admin-dark main .bg-red-50\/70 {
+  background-color: rgba(215, 25, 32, 0.16) !important;
+}
+
+.uteh-admin-dark main .bg-red-50 {
+  background-color: rgba(215, 25, 32, 0.18) !important;
 }

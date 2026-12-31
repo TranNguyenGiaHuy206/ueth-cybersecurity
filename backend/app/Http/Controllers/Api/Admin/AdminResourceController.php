@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ResourceItem;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +32,7 @@ class AdminResourceController extends Controller
         ]);
 
         $item = ResourceItem::create($validated);
+        ActivityLogger::log($request, 'resource.created', "Đăng tài nguyên mới: {$item->title_vi}", 'resource', $item->id);
 
         return response()->json([
             'message' => 'Đã thêm tài nguyên mới.',
@@ -53,6 +55,7 @@ class AdminResourceController extends Controller
         ]);
 
         $resource->update($validated);
+        ActivityLogger::log($request, 'resource.updated', "Cập nhật tài nguyên: {$resource->title_vi}", 'resource', $resource->id);
 
         return response()->json([
             'message' => 'Đã cập nhật tài nguyên.',
@@ -60,12 +63,15 @@ class AdminResourceController extends Controller
         ]);
     }
 
-    public function destroy(ResourceItem $resource): JsonResponse
+    public function destroy(Request $request, ResourceItem $resource): JsonResponse
     {
+        $title = $resource->title_vi;
+        $id = $resource->id;
         $resource->delete();
+        ActivityLogger::log($request, 'resource.deleted', "Chuyển tài nguyên vào thùng rác: {$title}", 'resource', $id);
 
         return response()->json([
-            'message' => 'Đã xóa tài nguyên.',
+            'message' => 'Đã chuyển tài nguyên vào thùng rác.',
         ]);
     }
 }

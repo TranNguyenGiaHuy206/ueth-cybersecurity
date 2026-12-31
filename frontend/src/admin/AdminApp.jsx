@@ -2,8 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import UtehLogo from '../components/common/UtehLogo';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import AdminLogin from './AdminLogin';
+import AuditLogTab from './AuditLogTab';
+import FaqsTab from './FaqsTab';
+import FooterManagerTab from './FooterManagerTab';
+import InfrastructureTab from './InfrastructureTab';
 import LayoutManagerTab from './LayoutManagerTab';
+import OverviewCharts from './OverviewCharts';
 import RbacUsersTab from './RbacUsersTab';
+import TestimonialsTab from './TestimonialsTab';
+import TrashTab from './TrashTab';
+import UseCasesTab from './UseCasesTab';
 import {
   adminLogout,
   adminMe,
@@ -47,6 +55,7 @@ const sectorLabels = {
   police: 'Công an số',
   health: 'Y tế số',
   cyber: 'An ninh mạng',
+  enterprise: 'Doanh nghiệp',
 };
 
 const statusOptions = [
@@ -114,12 +123,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     () => Boolean(getStoredToken() && !getCachedAdminUser())
   );
   const [activeTab, setActiveTab] = useState('overview');
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem('uteh_admin_dark') === '1'
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [chartDays, setChartDays] = useState(14);
   const [openGroups, setOpenGroups] = useState({
     leads: true,
     content: true,
     system: true,
   });
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('uteh_admin_dark', darkMode ? '1' : '0');
+  }, [darkMode]);
 
   // Data states
   const [stats, setStats] = useState(() => (getStoredToken() ? getCachedAdminStats() : null));
@@ -151,6 +170,8 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const [partners, setPartners] = useState([]);
   const [partnerForm, setPartnerForm] = useState(emptyPartnerForm);
   const [showPartnerForm, setShowPartnerForm] = useState(false);
+  const [uploadingPartnerLogo, setUploadingPartnerLogo] = useState(false);
+  const [partnerLogoError, setPartnerLogoError] = useState('');
 
   const [settings, setSettings] = useState({});
   const [savingSettings, setSavingSettings] = useState(false);
@@ -159,9 +180,10 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const onAuthRef = useRef(onAdminAuthenticated);
   onAuthRef.current = onAdminAuthenticated;
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 3000);
+  const showToast = (msg, type = 'success') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message: msg, type });
+    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
   };
 
   useEffect(() => {
@@ -207,18 +229,24 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     };
   }, []);
 
-  const loadOverview = useCallback(async () => {
+  const loadOverview = useCallback(async (daysOverride) => {
+    const targetDays = typeof daysOverride === 'number' ? daysOverride : chartDays;
     setStatsLoading(true);
     setStatsError('');
     try {
-      const res = await getAdminStats();
+      const res = await getAdminStats(targetDays);
       setStats(res);
     } catch {
       setStatsError('Không tải được số liệu tổng quan.');
     } finally {
       setStatsLoading(false);
     }
-  }, []);
+  }, [chartDays]);
+
+  const handleChartDaysChange = (nextDays) => {
+    setChartDays(nextDays);
+    loadOverview(nextDays);
+  };
 
   const loadPoc = useCallback(async () => {
     const params = {};
@@ -443,6 +471,56 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     }
   };
 
+  const handlePartnerLogoFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPartnerLogoError('');
+    setUploadingPartnerLogo(true);
+    try {
+      const res = await uploadAdminImage(file);
+      setPartnerForm((prev) => ({ ...prev, logo_url: res.url }));
+      showToast('Đã tải logo đối tác lên thành công.');
+    } catch (err) {
+      setPartnerLogoError(
+        err.response?.data?.errors?.image?.[0] ||
+          err.response?.data?.message ||
+          'Tải logo thất bại. Hỗ trợ JPG, PNG, WEBP, SVG (tối đa 5MB).'
+      );
+    } finally {
+      setUploadingPartnerLogo(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleTogglePartnerActive = async (partner) => {
+    const nextValue = !partner.is_active;
+    setPartners((prev) =>
+      prev.map((row) =>
+        row.id === partner.id ? { ...row, is_active: nextValue } : row
+      )
+    );
+    try {
+      await updateAdminPartner(partner.id, {
+        name: partner.name,
+        type: partner.type,
+        logo_url: partner.logo_url || null,
+        is_active: nextValue,
+      });
+      showToast(
+        nextValue
+          ? `Đã hiển thị “${partner.name}” trên trang chủ.`
+          : `Đã ẩn “${partner.name}” khỏi trang chủ.`
+      );
+    } catch {
+      setPartners((prev) =>
+        prev.map((row) =>
+          row.id === partner.id ? { ...row, is_active: partner.is_active } : row
+        )
+      );
+      showToast('Không thể cập nhật trạng thái hiển thị.', 'error');
+    }
+  };
+
   const handleSavePartner = async (e) => {
     e.preventDefault();
     const payload = {
@@ -453,13 +531,14 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     };
     if (partnerForm.id) {
       await updateAdminPartner(partnerForm.id, payload);
-      showToast('Đã cập nhật đối tác.');
+      showToast('Đã cập nhật khách hàng / đối tác.');
     } else {
       await createAdminPartner(payload);
       showToast('Đã thêm khách hàng / đối tác mới.');
     }
     setShowPartnerForm(false);
     setPartnerForm(emptyPartnerForm);
+    setPartnerLogoError('');
     loadPartners();
   };
 
@@ -525,8 +604,8 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   };
 
   const defaultPermissionsByRole = {
-    admin: ['overview', 'poc', 'contacts', 'resources', 'partners', 'layout', 'rbac', 'settings'],
-    editor: ['overview', 'resources', 'partners', 'layout'],
+    admin: ['overview', 'poc', 'contacts', 'resources', 'use_cases', 'partners', 'testimonials', 'faqs', 'layout', 'footer', 'rbac', 'settings', 'audit_logs', 'trash', 'infrastructure'],
+    editor: ['overview', 'resources', 'use_cases', 'partners', 'testimonials', 'faqs', 'layout', 'footer'],
     support: ['overview', 'poc', 'contacts'],
   };
 
@@ -549,15 +628,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
       label: 'Nội dung Website',
       items: [
         { id: 'resources', label: 'Tài nguyên & Tin tức' },
+        { id: 'use_cases', label: 'Ca ứng dụng thực tế' },
         { id: 'partners', label: 'Khách hàng & Đối tác' },
+        { id: 'testimonials', label: 'Phản hồi khách hàng' },
+        { id: 'faqs', label: 'Câu hỏi thường gặp (FAQ)' },
         { id: 'layout', label: 'Bố cục trang chủ' },
+        { id: 'footer', label: 'Menu Chân trang (Footer)' },
       ].filter((item) => allowedPermissions.includes(item.id)),
     },
     {
       id: 'system',
       label: 'Hệ thống',
       items: [
-        { id: 'rbac', label: 'Phân quyền (RBAC)' },
+        { id: 'rbac', label: 'Vai trò & Phân quyền' },
+        { id: 'audit_logs', label: 'Nhật ký hoạt động' },
+        { id: 'trash', label: 'Thùng rác' },
+        { id: 'infrastructure', label: 'Hạ tầng & Sao lưu' },
         { id: 'settings', label: 'Cấu hình trang' },
       ].filter((item) => allowedPermissions.includes(item.id)),
     },
@@ -575,37 +661,104 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
   const totalBySector =
     (stats?.by_sector?.police || 0) +
     (stats?.by_sector?.health || 0) +
-    (stats?.by_sector?.cyber || 0);
+    (stats?.by_sector?.cyber || 0) +
+    (stats?.by_sector?.enterprise || 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-uteh-lightGray text-uteh-dark lg:flex-row">
-      {/* Sidebar */}
-      <aside className="flex w-full flex-col justify-between bg-uteh-dark p-5 text-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto">
+    <div
+      className={`flex min-h-screen flex-col lg:flex-row ${
+        darkMode ? 'uteh-admin-dark bg-[#0B0D14] text-zinc-100' : 'bg-uteh-lightGray text-uteh-dark'
+      }`}
+    >
+      {/* Sidebar (compact 60px top bar + drawer on mobile, sticky left rail on desktop) */}
+      <aside className="sticky top-0 z-30 flex w-full flex-col justify-between border-b border-white/10 bg-uteh-dark px-4 py-3 text-white lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10 lg:p-5">
         <div>
-          <div className="mb-6 flex items-center justify-between px-1">
+          <div className="flex items-center justify-between gap-2 px-0 lg:mb-4 lg:px-1">
             <UtehLogo dark />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDarkMode((prev) => !prev)}
+                title={darkMode ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}
+                aria-label={darkMode ? 'Chế độ Sáng' : 'Chế độ Tối'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-sm transition hover:bg-white/15"
+              >
+                {darkMode ? '☀' : '🌙'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label={mobileMenuOpen ? 'Đóng menu quản trị' : 'Mở menu quản trị'}
+                aria-expanded={mobileMenuOpen}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition hover:bg-white/15 lg:hidden"
+              >
+                {mobileMenuOpen ? (
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                ) : (
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                  </svg>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile: flat scrollable row */}
-          <nav className="flex flex-row gap-1.5 overflow-x-auto pb-1 lg:hidden">
-            {flatTabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                    active
-                      ? 'bg-uteh-red text-white'
-                      : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Mobile: compact collapsible grouped menu drawer */}
+          {mobileMenuOpen && (
+            <div className="mt-3 max-h-[75vh] overflow-y-auto border-t border-white/10 pt-3 lg:hidden">
+              <div className="flex flex-col gap-1">
+                {flatTabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                        active
+                          ? 'bg-uteh-red text-white'
+                          : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3 text-xs">
+                <div className="flex items-center justify-between gap-2 text-zinc-400">
+                  <span className="truncate">
+                    <strong className="text-white">{user.email}</strong>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-uteh-red/20 px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5]">
+                    {roleLabels[user.role] || user.role}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={onBackHome}
+                    className="flex-1 rounded-lg border border-[#3F3F46] px-3 py-2 text-center font-semibold text-zinc-200 hover:bg-uteh-darkCard"
+                  >
+                    ← Trang chủ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex-1 rounded-lg bg-[#26262A] px-3 py-2 text-center font-semibold text-uteh-redLight hover:bg-[#323238]"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Desktop: grouped collapsible menu */}
           <nav className="hidden flex-col gap-2 lg:flex">
@@ -661,7 +814,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                             key={item.id}
                             type="button"
                             onClick={() => setActiveTab(item.id)}
-                            className={`w-full rounded-lg px-3 py-2 text-left text-[13.5px] font-semibold transition ${
+                            className={`w-full rounded-lg px-3 py-1.5 text-left text-[13px] font-semibold transition ${
                               active
                                 ? 'bg-uteh-red text-white shadow-sm'
                                 : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
@@ -679,7 +832,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
           </nav>
         </div>
 
-        <div className="mt-6 flex flex-col gap-2 border-t border-[#2A2A2E] pt-5 text-xs">
+        <div className="mt-6 hidden flex-col gap-2 border-t border-[#2A2A2E] pt-5 text-xs lg:flex">
           <div className="text-zinc-400">
             Đăng nhập: <strong className="text-white">{user.email}</strong>
           </div>
@@ -688,6 +841,18 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
               {roleLabels[user.role] || user.role}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => setDarkMode((prev) => !prev)}
+            className="flex items-center justify-between rounded-lg border border-[#3F3F46] px-3 py-2 text-left font-semibold text-zinc-200 transition hover:bg-uteh-darkCard"
+          >
+            <span>{darkMode ? '☀ Chế độ Sáng' : '🌙 Chế độ Tối'}</span>
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${
+                darkMode ? 'bg-amber-400' : 'bg-sky-400'
+              }`}
+            />
+          </button>
           <button
             type="button"
             onClick={onBackHome}
@@ -706,13 +871,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1 overflow-x-hidden p-6 lg:p-10">
-        {toast && (
-          <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-            {toast}
-          </div>
-        )}
-
+      <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-10">
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (() => {
           const canSeeLeads = allowedPermissions.includes('poc');
@@ -796,11 +955,22 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
             </div>
 
             {canSeeLeads && (
+              <OverviewCharts
+                trend={stats?.daily_trend || []}
+                bySector={stats?.by_sector || {}}
+                days={chartDays}
+                onDaysChange={handleChartDaysChange}
+                loading={statsLoading}
+                darkMode={darkMode}
+              />
+            )}
+
+            {canSeeLeads && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-uteh-border bg-white p-6">
                 <h2 className="mb-4 text-base font-bold">Phân bổ đơn PoC theo lĩnh vực</h2>
                 <div className="flex flex-col gap-4">
-                  {['police', 'health', 'cyber'].map((sec) => {
+                  {['police', 'health', 'cyber', 'enterprise'].map((sec) => {
                     const count = stats?.by_sector?.[sec] || 0;
                     const pct = totalBySector > 0 ? Math.round((count / totalBySector) * 100) : 0;
                     return (
@@ -918,6 +1088,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                 <option value="police">Công an số</option>
                 <option value="health">Y tế số</option>
                 <option value="cyber">An ninh mạng</option>
+                <option value="enterprise">Doanh nghiệp</option>
               </select>
               <select
                 value={pocFilter.status}
@@ -1464,6 +1635,70 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                     <option value="partner">Đối tác công nghệ</option>
                   </select>
                 </label>
+
+                {/* Logo Upload + Preview + Direct URL */}
+                <div className="flex flex-col gap-2 md:col-span-2">
+                  <span className="text-xs font-semibold">Logo đơn vị (tùy chọn)</span>
+                  <div className="flex flex-col gap-4 rounded-xl border border-uteh-border bg-uteh-lightGray/50 p-4 sm:flex-row sm:items-center">
+                    <div className="flex h-20 w-44 shrink-0 items-center justify-center rounded-xl border border-uteh-border bg-white p-2">
+                      {partnerForm.logo_url ? (
+                        <img
+                          src={partnerForm.logo_url}
+                          alt="Xem trước logo"
+                          className="max-h-14 max-w-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-center text-[11px] text-zinc-400">
+                          Chưa có ảnh logo<br />(sẽ dùng icon chữ)
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-uteh-dark px-4 py-2 text-xs font-bold text-white transition hover:bg-uteh-red">
+                          <span>
+                            {uploadingPartnerLogo ? 'Đang tải logo...' : 'Chọn logo từ máy tính'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                            onChange={handlePartnerLogoFileChange}
+                            disabled={uploadingPartnerLogo}
+                            className="hidden"
+                          />
+                        </label>
+                        {partnerForm.logo_url && (
+                          <button
+                            type="button"
+                            onClick={() => setPartnerForm((p) => ({ ...p, logo_url: '' }))}
+                            className="rounded-full border border-uteh-border px-3 py-1.5 text-xs font-semibold text-uteh-red hover:bg-red-50"
+                          >
+                            Gỡ logo
+                          </button>
+                        )}
+                        <span className="text-[11px] text-uteh-muted">
+                          PNG/SVG nền trong suốt, JPG, WEBP (≤ 5MB)
+                        </span>
+                      </div>
+
+                      {partnerLogoError && (
+                        <div className="text-xs font-medium text-uteh-red">{partnerLogoError}</div>
+                      )}
+
+                      <input
+                        type="text"
+                        placeholder="Hoặc dán URL logo trực tiếp (VD: https://.../logo.png)"
+                        value={partnerForm.logo_url || ''}
+                        onChange={(e) =>
+                          setPartnerForm((p) => ({ ...p, logo_url: e.target.value }))
+                        }
+                        className="h-9 rounded-lg border border-uteh-border bg-white px-3 text-xs outline-none focus:border-uteh-red"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 <label className="flex items-center gap-2 pb-1 text-sm font-semibold md:col-span-2">
                   <input
                     type="checkbox"
@@ -1496,6 +1731,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                 <thead className="border-b border-uteh-border bg-uteh-lightGray text-xs uppercase text-uteh-muted">
                   <tr>
                     <th className="px-4 py-3">Thứ tự</th>
+                    <th className="px-4 py-3">Logo</th>
                     <th className="px-4 py-3">Tên đơn vị</th>
                     <th className="px-4 py-3">Loại</th>
                     <th className="px-4 py-3">Hiển thị</th>
@@ -1506,15 +1742,51 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                   {partners.map((p) => (
                     <tr key={p.id} className="hover:bg-zinc-50">
                       <td className="px-4 py-3 text-xs text-uteh-muted">#{p.sort_order}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex h-10 w-24 items-center justify-center rounded-lg border border-uteh-border bg-white p-1">
+                          {p.logo_url ? (
+                            <img
+                              src={p.logo_url}
+                              alt={p.name}
+                              className="max-h-7 max-w-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-[10px] font-bold text-zinc-400">
+                              Icon chữ
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-4 py-3 font-semibold">{p.name}</td>
                       <td className="px-4 py-3">
-                        {p.type === 'customer' ? 'Khách hàng' : 'Đối tác'}
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            p.type === 'customer'
+                              ? 'bg-sky-100 text-sky-700'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {p.type === 'customer' ? 'Khách hàng' : 'Đối tác công nghệ'}
+                        </span>
                       </td>
-                      <td className="px-4 py-3">{p.is_active ? 'Đang bật' : 'Đang ẩn'}</td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePartnerActive(p)}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            p.is_active
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-zinc-200 text-zinc-600'
+                          }`}
+                        >
+                          {p.is_active ? 'Đang bật' : 'Đang ẩn'}
+                        </button>
+                      </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => {
+                            setPartnerLogoError('');
                             setPartnerForm(p);
                             setShowPartnerForm(true);
                           }}
@@ -1538,9 +1810,29 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
           </div>
         )}
 
+        {/* TAB: USE CASES */}
+        {activeTab === 'use_cases' && allowedPermissions.includes('use_cases') && (
+          <UseCasesTab showToast={showToast} onRequestConfirm={setConfirmState} />
+        )}
+
+        {/* TAB: TESTIMONIALS */}
+        {activeTab === 'testimonials' && allowedPermissions.includes('testimonials') && (
+          <TestimonialsTab showToast={showToast} onRequestConfirm={setConfirmState} />
+        )}
+
+        {/* TAB: FAQS */}
+        {activeTab === 'faqs' && allowedPermissions.includes('faqs') && (
+          <FaqsTab showToast={showToast} onRequestConfirm={setConfirmState} />
+        )}
+
         {/* TAB: LAYOUT MANAGER */}
         {activeTab === 'layout' && allowedPermissions.includes('layout') && (
           <LayoutManagerTab showToast={showToast} />
+        )}
+
+        {/* TAB: FOOTER MENU MANAGER */}
+        {activeTab === 'footer' && allowedPermissions.includes('footer') && (
+          <FooterManagerTab showToast={showToast} />
         )}
 
         {/* TAB: RBAC & STAFF ACCOUNTS */}
@@ -1550,6 +1842,21 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
             showToast={showToast}
             onRequestConfirm={setConfirmState}
           />
+        )}
+
+        {/* TAB: AUDIT LOGS */}
+        {activeTab === 'audit_logs' && allowedPermissions.includes('audit_logs') && (
+          <AuditLogTab />
+        )}
+
+        {/* TAB: TRASH */}
+        {activeTab === 'trash' && allowedPermissions.includes('trash') && (
+          <TrashTab showToast={showToast} onRequestConfirm={setConfirmState} />
+        )}
+
+        {/* TAB: INFRASTRUCTURE & BACKUP */}
+        {activeTab === 'infrastructure' && allowedPermissions.includes('infrastructure') && (
+          <InfrastructureTab showToast={showToast} />
         )}
 
         {/* TAB 5: SITE SETTINGS */}
@@ -1782,6 +2089,53 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         onConfirm={executeConfirm}
         onCancel={() => setConfirmState(null)}
       />
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[60] w-full max-w-sm animate-panel-in px-4 sm:px-0"
+        >
+          <div
+            className={`flex items-start gap-3 rounded-2xl border p-4 shadow-[0_18px_50px_rgba(0,0,0,0.4)] backdrop-blur-md ${
+              toast.type === 'error'
+                ? darkMode
+                  ? 'border-red-500/40 bg-[#1B0E12]/95 text-red-200'
+                  : 'border-red-200 bg-white/95 text-red-800'
+                : darkMode
+                  ? 'border-emerald-500/40 bg-[#0D1916]/95 text-emerald-200'
+                  : 'border-emerald-200 bg-white/95 text-emerald-900'
+            }`}
+          >
+            <span
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                toast.type === 'error'
+                  ? 'bg-red-500/20 text-red-500'
+                  : 'bg-emerald-500/20 text-emerald-500'
+              }`}
+              aria-hidden="true"
+            >
+              {toast.type === 'error' ? '!' : '✓'}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-extrabold uppercase tracking-wider opacity-75">
+                {toast.type === 'error' ? 'Có lỗi xảy ra' : 'Thông báo'}
+              </div>
+              <div className="mt-0.5 text-sm font-semibold leading-snug">
+                {toast.message}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Đóng thông báo"
+              className="rounded-lg px-1.5 py-0.5 text-xs font-bold opacity-60 transition hover:opacity-100"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactReplyMail;
 use App\Models\ContactMessage;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -44,6 +45,7 @@ class AdminContactMessageController extends Controller
         ]);
 
         $contactMessage->update(['status' => $validated['status']]);
+        ActivityLogger::log($request, 'contact.updated', "Cập nhật trạng thái liên hệ: {$contactMessage->full_name} ({$validated['status']})", 'contact_message', $contactMessage->id);
 
         return response()->json([
             'message' => 'Đã cập nhật trạng thái tin nhắn liên hệ.',
@@ -65,6 +67,7 @@ class AdminContactMessageController extends Controller
         );
 
         $contactMessage->update(['status' => 'replied']);
+        ActivityLogger::log($request, 'contact.replied', "Phản hồi email tới {$contactMessage->email}", 'contact_message', $contactMessage->id);
 
         return response()->json([
             'message' => "Đã gửi phản hồi qua email tới {$contactMessage->email}.",
@@ -72,12 +75,15 @@ class AdminContactMessageController extends Controller
         ]);
     }
 
-    public function destroy(ContactMessage $contactMessage): JsonResponse
+    public function destroy(Request $request, ContactMessage $contactMessage): JsonResponse
     {
+        $name = $contactMessage->full_name;
+        $id = $contactMessage->id;
         $contactMessage->delete();
+        ActivityLogger::log($request, 'contact.deleted', "Chuyển tin nhắn liên hệ vào thùng rác: {$name}", 'contact_message', $id);
 
         return response()->json([
-            'message' => 'Đã xóa tin nhắn liên hệ.',
+            'message' => 'Đã chuyển tin nhắn liên hệ vào thùng rác.',
         ]);
     }
 }

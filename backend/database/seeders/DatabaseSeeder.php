@@ -126,6 +126,9 @@ class DatabaseSeeder extends Seeder
         $this->call(UpdateAllResourcesContentSeeder::class);
         $this->call(SolutionArticlesSeeder::class);
         $this->call(ChinNghiaCaseStudySeeder::class);
+        $this->call(AiCallCenterSeeder::class);
+        $this->call(EnterpriseAdminSeeder::class);
+        $this->call(UseCasesContentSeeder::class);
 
         $testimonials = [
             [

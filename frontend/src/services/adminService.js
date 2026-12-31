@@ -78,8 +78,11 @@ export async function adminLogout() {
   }
 }
 
-export async function getAdminStats() {
-  const { data } = await apiClient.get('/admin/stats', authConfig());
+export async function getAdminStats(days = 14) {
+  const { data } = await apiClient.get('/admin/stats', {
+    ...authConfig(),
+    params: { days },
+  });
   if (data) setCachedAdminStats(data);
   return data;
 }
@@ -241,5 +244,169 @@ export async function updateAdminUser(id, payload) {
 
 export async function deleteAdminUser(id) {
   const { data } = await apiClient.delete(`/admin/users/${id}`, authConfig());
+  return data;
+}
+
+// Roles & Permission Matrix (RBAC)
+export async function getAdminRoles() {
+  const { data } = await apiClient.get('/admin/roles', authConfig());
+  return data;
+}
+
+export async function createAdminRole(payload) {
+  const { data } = await apiClient.post('/admin/roles', payload, authConfig());
+  return data;
+}
+
+export async function updateAdminRole(id, payload) {
+  const { data } = await apiClient.put(`/admin/roles/${id}`, payload, authConfig());
+  return data;
+}
+
+export async function deleteAdminRole(id) {
+  const { data } = await apiClient.delete(`/admin/roles/${id}`, authConfig());
+  return data;
+}
+
+// Audit Logs
+export async function getActivityLogs(params = {}) {
+  const { data } = await apiClient.get('/admin/activity-logs', {
+    ...authConfig(),
+    params,
+  });
+  return data;
+}
+
+// Trash (Soft Deletes)
+export async function getTrash(type = 'all') {
+  const { data } = await apiClient.get('/admin/trash', {
+    ...authConfig(),
+    params: { type },
+  });
+  return data;
+}
+
+export async function restoreTrashItem(type, id) {
+  const { data } = await apiClient.post(`/admin/trash/${type}/${id}/restore`, {}, authConfig());
+  return data;
+}
+
+export async function forceDeleteTrashItem(type, id) {
+  const { data } = await apiClient.delete(`/admin/trash/${type}/${id}`, authConfig());
+  return data;
+}
+
+export async function emptyTrash() {
+  const { data } = await apiClient.delete('/admin/trash/empty', authConfig());
+  return data;
+}
+
+// Infrastructure & Backups
+export async function getInfrastructureStatus() {
+  const { data } = await apiClient.get('/admin/infrastructure', authConfig());
+  return data;
+}
+
+export async function createDatabaseBackup() {
+  const { data } = await apiClient.post('/admin/infrastructure/backup', {}, authConfig());
+  return data;
+}
+
+export async function downloadDatabaseBackup(fileName) {
+  const res = await apiClient.get(`/admin/infrastructure/backups/${encodeURIComponent(fileName)}`, {
+    ...authConfig(),
+    responseType: 'blob',
+  });
+  const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/sql' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', fileName);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+export async function clearSystemCache() {
+  const { data } = await apiClient.post('/admin/infrastructure/cache-clear', {}, authConfig());
+  return data;
+}
+
+// Use Cases (Ứng dụng thực tiễn)
+export async function getAdminUseCases() {
+  const { data } = await apiClient.get('/admin/use-cases', authConfig());
+  return data;
+}
+
+export async function createAdminUseCase(payload) {
+  const { data } = await apiClient.post('/admin/use-cases', payload, authConfig());
+  return data;
+}
+
+export async function updateAdminUseCase(id, payload) {
+  const { data } = await apiClient.put(`/admin/use-cases/${id}`, payload, authConfig());
+  return data;
+}
+
+export async function deleteAdminUseCase(id) {
+  const { data } = await apiClient.delete(`/admin/use-cases/${id}`, authConfig());
+  return data;
+}
+
+// Testimonials (Customer Reviews)
+export async function getAdminTestimonials() {
+  const { data } = await apiClient.get('/admin/testimonials', authConfig());
+  return data;
+}
+
+export async function createAdminTestimonial(payload) {
+  const { data } = await apiClient.post('/admin/testimonials', payload, authConfig());
+  return data;
+}
+
+export async function updateAdminTestimonial(id, payload) {
+  const { data } = await apiClient.put(`/admin/testimonials/${id}`, payload, authConfig());
+  return data;
+}
+
+export async function deleteAdminTestimonial(id) {
+  const { data } = await apiClient.delete(`/admin/testimonials/${id}`, authConfig());
+  return data;
+}
+
+// FAQs
+export async function getAdminFaqs() {
+  const { data } = await apiClient.get('/admin/faqs', authConfig());
+  return data;
+}
+
+export async function createAdminFaq(payload) {
+  const { data } = await apiClient.post('/admin/faqs', payload, authConfig());
+  return data;
+}
+
+export async function updateAdminFaq(id, payload) {
+  const { data } = await apiClient.put(`/admin/faqs/${id}`, payload, authConfig());
+  return data;
+}
+
+export async function deleteAdminFaq(id) {
+  const { data } = await apiClient.delete(`/admin/faqs/${id}`, authConfig());
+  return data;
+}
+
+// Footer Menu Manager
+export async function getAdminFooter() {
+  const { data } = await apiClient.get('/admin/footer', authConfig());
+  return data;
+}
+
+export async function updateAdminFooter(footer) {
+  const { data } = await apiClient.put('/admin/footer', { footer }, authConfig());
+  return data;
+}
+
+export async function resetAdminFooter() {
+  const { data } = await apiClient.post('/admin/footer/reset', {}, authConfig());
   return data;
 }

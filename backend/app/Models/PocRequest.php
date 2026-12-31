@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PocRequest extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'poc_requests';
 
     protected $fillable = [

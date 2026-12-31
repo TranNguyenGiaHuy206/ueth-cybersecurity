@@ -46,8 +46,12 @@ class ApiEndpointsTest extends TestCase
 
         $response = $this->getJson('/api/resources?category=blog');
 
-        $response->assertStatus(200)
-            ->assertJsonCount(1, 'data');
+        $response->assertStatus(200);
+        $items = $response->json('data');
+        $this->assertNotEmpty($items);
+        foreach ($items as $item) {
+            $this->assertSame('blog', $item['category']);
+        }
     }
 
     public function test_search_endpoint_returns_matching_items(): void

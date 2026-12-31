@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,6 +30,8 @@ class AdminSettingController extends Controller
                 ['value' => (string) ($value ?? '')]
             );
         }
+
+        ActivityLogger::log($request, 'settings.updated', 'Cập nhật cấu hình thông tin trang chủ.', 'settings');
 
         return response()->json([
             'message' => 'Đã lưu cấu hình trang thành công.',

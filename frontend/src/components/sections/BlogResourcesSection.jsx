@@ -69,7 +69,7 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
   };
 
   return (
-    <section id="tai-nguyen" className="bg-white px-6 py-24">
+    <section id="tai-nguyen" className="scroll-mt-20 bg-[#F6F8FB] px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-8">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <h2 className="m-0 text-3xl font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[42px]">
@@ -81,7 +81,11 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t.resources.filterAria}>
+        <div
+          className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+          role="tablist"
+          aria-label={t.resources.filterAria}
+        >
           {categoryOrder.map((cat) => {
             const active =
               activeCategory === cat || (activeCategory === 'default' && cat === 'all');
@@ -95,10 +99,10 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleFilter(cat)}
-                className={`min-h-[40px] cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                className={`min-h-[40px] shrink-0 whitespace-nowrap cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
                   active
-                    ? 'border-uteh-red bg-uteh-red text-white'
-                    : 'border-uteh-border bg-white text-uteh-dark hover:border-uteh-red hover:text-uteh-red'
+                    ? 'border-[#8E141C] bg-[#8E141C] text-white shadow-[0_4px_14px_rgba(142,20,28,0.22)]'
+                    : 'border-slate-300 bg-white text-slate-800 hover:border-[#8E141C] hover:text-[#8E141C]'
                 }`}
               >
                 {label}
@@ -189,8 +193,8 @@ export default function BlogResourcesSection({ items, lang, t, onSelectResource 
                         onClick={() => handlePageChange(page)}
                         className={`flex h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-full border px-3 text-sm font-bold transition ${
                           isActive
-                            ? 'border-uteh-red bg-uteh-red text-white shadow-sm'
-                            : 'border-uteh-border bg-white text-uteh-dark hover:border-uteh-red hover:text-uteh-red'
+                            ? 'border-[#8E141C] bg-[#8E141C] text-white shadow-sm'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-[#8E141C] hover:text-[#8E141C]'
                         }`}
                       >
                         {page}

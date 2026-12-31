@@ -8,6 +8,8 @@ const emptyData = {
   testimonials: [],
   use_cases: [],
   posts: [],
+  faqs: [],
+  footer: null,
   layout: [],
 };
 
@@ -30,6 +32,8 @@ export function useLandingData(enabled = true) {
             testimonials: Array.isArray(res.testimonials) ? res.testimonials : [],
             use_cases: Array.isArray(res.use_cases) ? res.use_cases : [],
             posts: Array.isArray(res.posts) ? res.posts : [],
+            faqs: Array.isArray(res.faqs) ? res.faqs : [],
+            footer: res.footer || null,
             layout: Array.isArray(res.layout) ? res.layout : [],
           });
           setError(false);

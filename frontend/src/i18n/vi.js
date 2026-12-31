@@ -112,7 +112,7 @@ const vi = {
   },
   sectors: {
     eyebrow: 'Giải pháp theo lĩnh vực',
-    title: 'Một nền tảng — ba lĩnh vực trọng tâm',
+    title: 'Một nền tảng — bốn lĩnh vực trọng tâm',
   },
   architecture: {
     title: 'Kiến trúc giải pháp tổng thể',

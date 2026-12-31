@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AdminTokenAuth;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +21,8 @@ class AdminAuthController extends Controller
             'email' => $user->email,
             'role' => $user->role,
             'organization' => $user->organization,
-            'permissions' => AdminTokenAuth::ROLE_PERMISSIONS[$user->role] ?? [],
+            'permissions' => AdminTokenAuth::allowedTabKeys($user->role),
+            'permissions_matrix' => AdminTokenAuth::getRoleMatrix($user->role),
         ];
     }
 
@@ -39,7 +41,7 @@ class AdminAuthController extends Controller
             ], 401);
         }
 
-        if (! in_array($user->role, AdminTokenAuth::STAFF_ROLES, true)) {
+        if (! in_array($user->role, AdminTokenAuth::staffRoleSlugs(), true)) {
             return response()->json([
                 'message' => 'Tài khoản này không có quyền truy cập trang quản trị.',
             ], 403);
@@ -49,6 +51,9 @@ class AdminAuthController extends Controller
         $user->forceFill([
             'api_token' => hash('sha256', $plainToken),
         ])->save();
+
+        $request->setUserResolver(fn () => $user);
+        ActivityLogger::log($request, 'admin.login', "Đăng nhập trang quản trị: {$user->email}", 'user', $user->id);
 
         return response()->json([
             'token' => $plainToken,
@@ -67,6 +72,7 @@ class AdminAuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
+            ActivityLogger::log($request, 'admin.logout', "Đăng xuất trang quản trị: {$user->email}", 'user', $user->id);
             $user->forceFill(['api_token' => null])->save();
         }
 

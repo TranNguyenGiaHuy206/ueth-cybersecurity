@@ -6,7 +6,7 @@ function BrandLogo({ partner, displayName }) {
         alt={displayName}
         loading="lazy"
         decoding="async"
-        className="max-h-10 max-w-[160px] object-contain opacity-70 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0"
+        className="h-10 w-auto max-w-[155px] rounded object-contain opacity-75 grayscale transition duration-200 group-hover:opacity-100 group-hover:grayscale-0"
       />
     );
   }
@@ -82,13 +82,13 @@ function BrandLogo({ partner, displayName }) {
   // Viettel Cyber Security
   if (n.includes('viettel')) {
     return (
-      <svg viewBox="0 0 170 36" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
+      <svg viewBox="12 4 140 28" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
         <path d="M24 6l10 5.8v12.4L24 30l-10-5.8V11.8L24 6z" fill="none" stroke="currentColor" strokeWidth="2.4" />
         <path d="M24 12v12M19 15l5 3 5-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <text x="102" y="20" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="15" letterSpacing="0.06em">
+        <text x="96" y="20" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="15" letterSpacing="0.06em">
           VIETTEL
         </text>
-        <text x="102" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="0.18em" opacity="0.72">
+        <text x="96" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="0.18em" opacity="0.72">
           CYBER SECURITY
         </text>
       </svg>
@@ -98,11 +98,11 @@ function BrandLogo({ partner, displayName }) {
   // VNPT IT
   if (n.includes('vnpt')) {
     return (
-      <svg viewBox="0 0 150 36" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
+      <svg viewBox="16 5 114 26" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
         <circle cx="30" cy="18" r="11" fill="none" stroke="currentColor" strokeWidth="2.3" />
         <ellipse cx="30" cy="18" rx="5.2" ry="11" fill="none" stroke="currentColor" strokeWidth="1.6" />
         <path d="M19 18h22" stroke="currentColor" strokeWidth="1.6" />
-        <text x="94" y="24" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="19" letterSpacing="0.06em">
+        <text x="88" y="24" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="19" letterSpacing="0.06em">
           VNPT
           <tspan fontWeight="500" fontSize="14"> IT</tspan>
         </text>
@@ -113,7 +113,7 @@ function BrandLogo({ partner, displayName }) {
   // FPT Smart Cloud
   if (n.includes('fpt')) {
     return (
-      <svg viewBox="0 0 170 36" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
+      <svg viewBox="14 6 126 26" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
         <path
           d="M19 25h17a5.5 5.5 0 0 0 .8-10.95A7.8 7.8 0 0 0 21.8 13a5.2 5.2 0 0 0-2.8 12z"
           fill="none"
@@ -121,10 +121,10 @@ function BrandLogo({ partner, displayName }) {
           strokeWidth="2.3"
           strokeLinejoin="round"
         />
-        <text x="104" y="20" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="16" letterSpacing="0.08em">
+        <text x="94" y="20" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="900" fontSize="16" letterSpacing="0.08em">
           FPT
         </text>
-        <text x="104" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="0.16em" opacity="0.72">
+        <text x="94" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7.5" letterSpacing="0.16em" opacity="0.72">
           SMART CLOUD
         </text>
       </svg>
@@ -134,12 +134,12 @@ function BrandLogo({ partner, displayName }) {
   // Palo Alto Networks
   if (n.includes('palo alto')) {
     return (
-      <svg viewBox="0 0 175 36" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
+      <svg viewBox="16 5 124 27" className="h-7 w-auto" fill="currentColor" aria-label={displayName}>
         <path d="M18 22l7-7 4 4-7 7-4-4zM26 14l8-8 4 4-8 8-4-4zM32 22l7-7 4 4-7 7-4-4z" />
-        <text x="108" y="21" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="15.5" letterSpacing="-0.01em">
+        <text x="96" y="21" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="15.5" letterSpacing="-0.01em">
           paloalto
         </text>
-        <text x="108" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7" letterSpacing="0.2em" opacity="0.68">
+        <text x="96" y="30" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="600" fontSize="7" letterSpacing="0.2em" opacity="0.68">
           NETWORKS
         </text>
       </svg>
@@ -149,10 +149,10 @@ function BrandLogo({ partner, displayName }) {
   // Popular security brands (if added via /admin)
   if (n.includes('netskope')) {
     return (
-      <svg viewBox="0 0 155 36" className="h-6 w-auto" fill="currentColor" aria-label={displayName}>
+      <svg viewBox="17 6 122 24" className="h-6 w-auto" fill="currentColor" aria-label={displayName}>
         <circle cx="28" cy="18" r="9" fill="none" stroke="currentColor" strokeWidth="2.4" />
         <circle cx="28" cy="18" r="3.5" opacity="0.7" />
-        <text x="92" y="24" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="18" letterSpacing="-0.02em">
+        <text x="90" y="24" textAnchor="middle" fontFamily="system-ui, sans-serif" fontWeight="800" fontSize="18" letterSpacing="-0.02em">
           netskope
         </text>
       </svg>
@@ -209,34 +209,64 @@ export default function LogoStrip({ partners, lang, t }) {
   const isEn = lang === 'en';
   const heading = t?.logos?.heading || (isEn ? 'CUSTOMERS & PARTNERS' : 'KHÁCH HÀNG & ĐỐI TÁC');
 
+  // Ensure each half-track comfortably exceeds wide desktop widths with identical spacing
+  const minCount = Math.max(partners.length, 8);
+  const baseTrack = [];
+  while (baseTrack.length < minCount) {
+    baseTrack.push(...partners);
+  }
+
+  const renderGroup = (prefix) => (
+    <div className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12">
+      {baseTrack.map((partner, idx) => {
+        const displayName =
+          (isEn && t?.logos?.names?.[partner.name]) || partner.name;
+        return (
+          <div
+            key={`${prefix}-${partner.id}-${idx}`}
+            title={displayName}
+            className="group flex h-12 shrink-0 items-center justify-center text-zinc-500 transition duration-200 hover:scale-105 hover:text-uteh-dark"
+          >
+            <BrandLogo partner={partner} displayName={displayName} />
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <section
       id="doi-tac"
       aria-label={heading}
-      className="border-b border-uteh-border bg-white px-6 py-14"
+      className="scroll-mt-20 overflow-hidden border-b border-slate-200 bg-[#F6F8FB] py-10 sm:py-14"
     >
-      <div className="mx-auto max-w-[1200px]">
-        <div className="mb-10">
-          <h2 className="m-0 text-xl font-extrabold uppercase tracking-[0.06em] text-uteh-dark sm:text-2xl">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="mb-6 sm:mb-8">
+          <h2 className="m-0 text-xl font-extrabold uppercase tracking-[0.06em] text-slate-800 sm:text-2xl">
             {heading}
           </h2>
-          <div className="mt-2.5 h-[3px] w-16 rounded-full bg-uteh-red" />
+          <div
+            className="mt-2.5 h-[3px] w-16 rounded-full"
+            style={{ background: 'linear-gradient(90deg, #9E141A 0%, #38BDF8 100%)' }}
+          />
         </div>
+      </div>
 
-        <div className="grid grid-cols-2 items-center gap-x-8 gap-y-10 md:grid-cols-4">
-          {partners.map((partner) => {
-            const displayName =
-              (isEn && t?.logos?.names?.[partner.name]) || partner.name;
-            return (
-              <div
-                key={partner.id}
-                title={displayName}
-                className="group flex min-h-[48px] items-center justify-center text-zinc-500 transition duration-200 hover:scale-105 hover:text-uteh-dark"
-              >
-                <BrandLogo partner={partner} displayName={displayName} />
-              </div>
-            );
-          })}
+      {/* Seamless 2-group marquee with tight edge fade so mobile icons are never clipped */}
+      <div
+        className="group/marquee relative mx-auto max-w-[1440px] overflow-hidden"
+        style={{
+          maskImage: 'linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%)',
+        }}
+      >
+        <div
+          className="animate-marquee flex w-max items-center group-hover/marquee:[animation-play-state:paused]"
+          style={{ animationDuration: `${Math.max(22, baseTrack.length * 3)}s` }}
+        >
+          {renderGroup('a')}
+          {renderGroup('b')}
         </div>
       </div>
     </section>

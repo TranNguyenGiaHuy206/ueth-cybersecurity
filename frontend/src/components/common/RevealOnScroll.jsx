@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const hiddenVariants = {
-  up: 'translate-y-10 scale-[0.985] opacity-0',
+  up: 'translate-y-8 opacity-0',
   left: '-translate-x-8 opacity-0',
   right: 'translate-x-8 opacity-0',
   zoom: 'scale-95 opacity-0',
@@ -49,7 +49,7 @@ export default function RevealOnScroll({
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transform-gpu transition-all duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+      className={`transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
         visible ? 'translate-x-0 translate-y-0 scale-100 opacity-100' : hiddenClass
       } ${className}`}
     >

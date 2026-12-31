@@ -65,4 +65,26 @@ export const sectorTabs = [
     previewLabelEn: '24/7 SOC / SIEM Threat Monitoring Dashboard',
     previewTheme: 'bg-uteh-dark border-[#2A2A2E] text-[#FCA5A5]',
   },
+  {
+    id: 'enterprise',
+    labelVi: 'Doanh nghiệp',
+    labelEn: 'Enterprise',
+    titleVi: 'Chuyển đổi số cho doanh nghiệp: vận hành thông minh, tối ưu chi phí',
+    titleEn: 'Enterprise Digital Transformation: Smart Operations, Lower Cost',
+    bulletsVi: [
+      { strong: 'Quản lý đội xe & tài sản (NeoTech):', text: 'giám sát vị trí 4G, cảnh báo tốc độ, nhắc bảo dưỡng và báo cáo chi phí theo chuyến.' },
+      { strong: 'Tổng đài trợ lý ảo AI (Auto Voice IP):', text: 'trực hotline 24/7 bằng tiếng Việt tự nhiên, nhắc lịch qua Zalo và ghi nhận đặt vé tự động.' },
+      { strong: 'AI Kiosk & tự động hóa quy trình:', text: 'số hóa tiếp nhận khách hàng, tra cứu văn bản thông minh và phân quyền theo phòng ban.' },
+    ],
+    bulletsEn: [
+      { strong: 'Smart Fleet & Asset Management (NeoTech):', text: 'live 4G GPS tracking, speed alerts, maintenance reminders, and trip cost reports.' },
+      { strong: 'AI Voice Call Center (Auto Voice IP):', text: '24/7 natural Vietnamese hotline, Zalo reminders, and automated booking capture.' },
+      { strong: 'AI Kiosk & Workflow Automation:', text: 'digitized self-service onboarding, smart document search, and role-based access.' },
+    ],
+    ctaVi: 'Tư vấn chuyển đổi số doanh nghiệp →',
+    ctaEn: 'Consult Enterprise Solutions →',
+    previewLabel: 'Quản lý đội xe · Tổng đài AI · Tự động hóa doanh nghiệp',
+    previewLabelEn: 'Smart Fleet · AI Call Center · Enterprise Automation',
+    previewTheme: 'bg-uteh-dark border-[#2A2A2E] text-zinc-200',
+  },
 ];

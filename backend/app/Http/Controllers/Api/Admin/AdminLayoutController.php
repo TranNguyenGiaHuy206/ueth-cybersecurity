@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,12 +16,12 @@ class AdminLayoutController extends Controller
         ['id' => 'banner', 'label' => 'Banner giải pháp tràn viền', 'enabled' => true],
         ['id' => 'featured_resources', 'label' => '3 Tài nguyên tiêu điểm', 'enabled' => true],
         ['id' => 'challenges', 'label' => 'Thách thức chuyển đổi số', 'enabled' => true],
-        ['id' => 'sectors', 'label' => 'Giải pháp theo 3 lĩnh vực', 'enabled' => true],
-        ['id' => 'architecture', 'label' => 'Sơ đồ kiến trúc tổng thể', 'enabled' => true],
+        ['id' => 'sectors', 'label' => 'Giải pháp theo 4 lĩnh vực', 'enabled' => true],
         ['id' => 'testimonials', 'label' => 'Đánh giá khách hàng', 'enabled' => true],
         ['id' => 'demo', 'label' => 'Đăng ký tư vấn & PoC (#demo)', 'enabled' => true],
         ['id' => 'use_cases', 'label' => '8 Ca ứng dụng thực tế', 'enabled' => true],
         ['id' => 'posts', 'label' => 'Tài nguyên & Tin tức', 'enabled' => true],
+        ['id' => 'faq', 'label' => 'Câu hỏi thường gặp (FAQ)', 'enabled' => true],
         ['id' => 'next_step', 'label' => 'Dải kêu gọi hành động cuối trang', 'enabled' => true],
     ];
 
@@ -106,18 +107,22 @@ class AdminLayoutController extends Controller
             ['value' => json_encode($normalized, JSON_UNESCAPED_UNICODE)]
         );
 
+        ActivityLogger::log($request, 'layout.updated', 'Cập nhật bố cục & thứ tự các khối trang chủ.', 'layout');
+
         return response()->json([
             'message' => 'Đã lưu bố cục trang chủ thành công.',
             'data' => $normalized,
         ]);
     }
 
-    public function reset(): JsonResponse
+    public function reset(Request $request): JsonResponse
     {
         SiteSetting::updateOrCreate(
             ['key' => 'homepage_layout'],
             ['value' => json_encode(self::DEFAULT_LAYOUT, JSON_UNESCAPED_UNICODE)]
         );
+
+        ActivityLogger::log($request, 'layout.reset', 'Khôi phục bố cục trang chủ về mặc định.', 'layout');
 
         return response()->json([
             'message' => 'Đã khôi phục bố cục trang chủ mặc định.',

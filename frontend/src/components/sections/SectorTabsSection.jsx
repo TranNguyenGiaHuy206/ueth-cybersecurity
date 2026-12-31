@@ -109,6 +109,60 @@ function SectorVisualPreview({ sectorId, lang }) {
   }
 
   // Cybersecurity SOC/SIEM Dashboard with live rotating event feed
+  if (sectorId === 'enterprise') {
+    return (
+      <div className="flex aspect-[4/3] w-full flex-col overflow-hidden rounded-[20px] border border-[#2A2A2E] bg-uteh-dark text-white shadow-lg">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#141418] px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 font-bold">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-uteh-red" />
+            <span>
+              {isEn ? 'ENTERPRISE DIGITAL TRANSFORMATION' : 'CHUYỂN ĐỔI SỐ DOANH NGHIỆP'}
+            </span>
+          </div>
+          <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+            AI · 4G
+          </span>
+        </div>
+
+        <div className="relative flex-1 overflow-hidden bg-black">
+          <img
+            src="/images/resources/solution-chin-nghia-fleet.jpg"
+            alt={
+              isEn
+                ? 'Enterprise smart fleet and AI operations platform'
+                : 'Nền tảng quản lý đội xe và vận hành thông minh cho doanh nghiệp'
+            }
+            className="h-full w-full object-cover"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 to-transparent" />
+          <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-2 text-[11px] font-semibold text-white">
+            <span className="rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 backdrop-blur-sm">
+              {isEn ? 'Fleet GPS:' : 'Đội xe 4G:'} <strong className="text-emerald-400">70+</strong>
+            </span>
+            <span className="rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 backdrop-blur-sm">
+              Auto Voice IP: <strong className="text-sky-300">24/7</strong>
+            </span>
+            <span className="rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 backdrop-blur-sm">
+              Zalo Sync: <strong className="text-emerald-400">ACTIVE</strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#141418] px-4 py-2.5 text-[11px] text-zinc-300">
+          <span>
+            {isEn ? 'Rollout:' : 'Triển khai:'}{' '}
+            <strong className="text-white">8–10 {isEn ? 'weeks' : 'tuần'}</strong>
+          </span>
+          <span>
+            {isEn ? 'Automation:' : 'Tự động hóa:'}{' '}
+            <strong className="text-uteh-redLight">NeoTech · AI</strong>
+          </span>
+          <span className="font-bold text-emerald-400">● {isEn ? 'Ready for PoC' : 'Sẵn sàng PoC'}</span>
+        </div>
+      </div>
+    );
+  }
+
   const allEvents = [
     {
       time: '15:52:08',
@@ -202,13 +256,28 @@ export default function SectorTabsSection({ lang, t }) {
   const [activeSector, setActiveSector] = useState('police');
   const current = sectorTabs.find((tab) => tab.id === activeSector) || sectorTabs[0];
 
+  useEffect(() => {
+    const onSelectSector = (e) => {
+      const next = e?.detail;
+      if (next && sectorTabs.some((tab) => tab.id === next)) {
+        setActiveSector(next);
+      }
+    };
+    window.addEventListener('uteh:select-sector', onSelectSector);
+    return () => window.removeEventListener('uteh:select-sector', onSelectSector);
+  }, []);
+
   const bullets = lang === 'en' ? current.bulletsEn : current.bulletsVi;
 
   return (
-    <section id="linh-vuc" className="bg-white px-6 py-24">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-10">
+    <section id="linh-vuc" className="scroll-mt-20 bg-[#F6F8FB] px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-7 sm:gap-10">
         <div className="max-w-[780px]">
-          <h2 className="m-0 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-uteh-dark sm:text-[44px]">
+          <div className="mb-3 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#9E141A]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#9E141A]" />
+            <span>{lang === 'en' ? 'ADAPTIVE PLATFORM' : 'NỀN TẢNG ĐA LĨNH VỰC'}</span>
+          </div>
+          <h2 className="m-0 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-slate-900 sm:text-[44px]">
             {t.sectors.title}
           </h2>
         </div>
@@ -216,7 +285,7 @@ export default function SectorTabsSection({ lang, t }) {
         <div
           role="tablist"
           aria-label="Lĩnh vực"
-          className="flex flex-wrap gap-2.5 border-b border-uteh-border pb-4"
+          className="flex flex-nowrap items-center justify-between gap-1 border-b border-slate-200 pb-3.5 sm:justify-start sm:gap-2.5 sm:pb-4"
         >
           {sectorTabs.map((tab) => {
             const selected = tab.id === activeSector;
@@ -227,10 +296,10 @@ export default function SectorTabsSection({ lang, t }) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveSector(tab.id)}
-                className={`min-h-[44px] cursor-pointer rounded-full border-[1.5px] px-[22px] py-3 text-[15px] font-bold transition ${
+                className={`relative shrink-0 whitespace-nowrap cursor-pointer rounded-full border-[1.5px] px-2 py-2 text-[10.5px] font-bold transition sm:min-h-[44px] sm:px-[22px] sm:py-3 sm:text-[15px] ${
                   selected
-                    ? 'border-uteh-dark bg-uteh-dark text-white'
-                    : 'border-zinc-300 bg-white text-uteh-dark hover:border-uteh-dark'
+                    ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-[0_6px_18px_rgba(15,23,42,0.18)]'
+                    : 'border-slate-300 bg-white text-slate-800 hover:border-[#9E141A] hover:text-[#9E141A]'
                 }`}
               >
                 {lang === 'en' ? tab.labelEn : tab.labelVi}
@@ -251,7 +320,7 @@ export default function SectorTabsSection({ lang, t }) {
             ))}
             <a
               href="/dang-ky-tu-van"
-              className="self-start rounded-full bg-uteh-dark px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-uteh-red"
+              className="self-start rounded-full bg-[#8E141C] px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_8px_22px_rgba(142,20,28,0.24)] transition hover:-translate-y-0.5 hover:bg-[#B8141A]"
             >
               {lang === 'en' ? current.ctaEn : current.ctaVi}
             </a>

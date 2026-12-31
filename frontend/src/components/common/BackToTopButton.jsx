@@ -22,7 +22,7 @@ export default function BackToTopButton({ lang }) {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label={label}
       title={label}
-      className="fixed bottom-6 right-6 z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-uteh-red text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#b8141a] focus:outline-none focus:ring-2 focus:ring-uteh-red focus:ring-offset-2"
+      className="fixed bottom-4 right-4 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-uteh-red text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#b8141a] focus:outline-none focus:ring-2 focus:ring-uteh-red focus:ring-offset-2 sm:bottom-6 sm:right-6 sm:h-12 sm:w-12"
     >
       <svg
         width="20"
