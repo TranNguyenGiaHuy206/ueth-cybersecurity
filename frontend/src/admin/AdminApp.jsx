@@ -140,6 +140,20 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
     localStorage.setItem('uteh_admin_dark', darkMode ? '1' : '0');
   }, [darkMode]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileMenuOpen]);
+
   // Data states
   const [stats, setStats] = useState(() => (getStoredToken() ? getCachedAdminStats() : null));
   const [statsLoading, setStatsLoading] = useState(false);
@@ -670,9 +684,9 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
         darkMode ? 'uteh-admin-dark bg-[#0B0D14] text-zinc-100' : 'bg-uteh-lightGray text-uteh-dark'
       }`}
     >
-      {/* Sidebar (compact 60px top bar + drawer on mobile, sticky left rail on desktop) */}
-      <aside className="sticky top-0 z-30 flex w-full flex-col justify-between border-b border-white/10 bg-uteh-dark px-4 py-3 text-white lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10 lg:p-5">
-        <div>
+      {/* Sidebar (compact 60px top bar + overlay drawer on mobile, sticky left rail on desktop) */}
+      <aside className="sticky top-0 z-40 flex h-[60px] w-full flex-col justify-between border-b border-white/10 bg-uteh-dark px-4 text-white lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10 lg:p-5">
+        <div className="flex h-full flex-col justify-center lg:block lg:h-auto">
           <div className="flex items-center justify-between gap-2 px-0 lg:mb-4 lg:px-1">
             <UtehLogo dark />
             <div className="flex items-center gap-2">
@@ -705,38 +719,102 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
             </div>
           </div>
 
-          {/* Mobile: compact collapsible grouped menu drawer */}
+          {/* Mobile: clean full-height overlay drawer with grouped accordions (no ugly scrollbar) */}
           {mobileMenuOpen && (
-            <div className="mt-3 max-h-[75vh] overflow-y-auto border-t border-white/10 pt-3 lg:hidden">
-              <div className="flex flex-col gap-1">
-                {flatTabs.map((tab) => {
-                  const active = activeTab === tab.id;
+            <div className="fixed inset-x-0 bottom-0 top-[60px] z-50 flex flex-col justify-between border-t border-white/10 bg-[#080B12] px-4 pb-5 pt-3 shadow-2xl lg:hidden">
+              <div className="no-scrollbar flex-1 space-y-2 overflow-y-auto pb-4">
+                {allowedPermissions.includes('overview') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('overview');
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`w-full rounded-xl px-4 py-3 text-left text-sm font-bold transition ${
+                      activeTab === 'overview'
+                        ? 'bg-uteh-red text-white'
+                        : 'border border-white/[0.06] bg-white/[0.03] text-zinc-100 hover:bg-white/10'
+                    }`}
+                  >
+                    Tổng quan
+                  </button>
+                )}
+
+                {navGroups.map((group) => {
+                  const isOpen = Boolean(openGroups[group.id]);
+                  const hasActiveChild = group.items.some((i) => i.id === activeTab);
                   return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(tab.id);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`w-full rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
-                        active
-                          ? 'bg-uteh-red text-white'
-                          : 'text-zinc-300 hover:bg-uteh-darkCard hover:text-white'
+                    <div
+                      key={group.id}
+                      className={`overflow-hidden rounded-xl border transition ${
+                        hasActiveChild
+                          ? 'border-red-500/35 bg-white/[0.03]'
+                          : 'border-white/[0.06] bg-white/[0.02]'
                       }`}
                     >
-                      {tab.label}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(group.id)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-extrabold uppercase tracking-[0.08em] text-zinc-200"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span>{group.label}</span>
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-zinc-300">
+                            {group.items.length}
+                          </span>
+                        </span>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className={`transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-sky-400' : 'text-zinc-400'
+                          }`}
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+
+                      {isOpen && (
+                        <div className="flex flex-col gap-1 border-t border-white/10 p-2">
+                          {group.items.map((item) => {
+                            const active = activeTab === item.id;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => {
+                                  setActiveTab(item.id);
+                                  setMobileMenuOpen(false);
+                                }}
+                                className={`w-full rounded-lg px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition ${
+                                  active
+                                    ? 'bg-uteh-red text-white shadow-sm'
+                                    : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                                }`}
+                              >
+                                {item.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
 
-              <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3 text-xs">
+              <div className="shrink-0 flex flex-col gap-2.5 border-t border-white/10 pt-3 text-xs">
                 <div className="flex items-center justify-between gap-2 text-zinc-400">
-                  <span className="truncate">
-                    <strong className="text-white">{user.email}</strong>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-uteh-red/20 px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5]">
+                  <span className="truncate font-semibold text-white">{user.email}</span>
+                  <span className="shrink-0 rounded-full bg-uteh-red/20 px-2.5 py-0.5 text-[10px] font-bold text-[#FCA5A5]">
                     {roleLabels[user.role] || user.role}
                   </span>
                 </div>
@@ -744,14 +822,14 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
                   <button
                     type="button"
                     onClick={onBackHome}
-                    className="flex-1 rounded-lg border border-[#3F3F46] px-3 py-2 text-center font-semibold text-zinc-200 hover:bg-uteh-darkCard"
+                    className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-center font-bold text-zinc-100 hover:bg-white/10"
                   >
                     ← Trang chủ
                   </button>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex-1 rounded-lg bg-[#26262A] px-3 py-2 text-center font-semibold text-uteh-redLight hover:bg-[#323238]"
+                    className="flex-1 rounded-xl bg-uteh-red/20 px-3 py-2.5 text-center font-bold text-rose-300 hover:bg-uteh-red/30"
                   >
                     Đăng xuất
                   </button>
