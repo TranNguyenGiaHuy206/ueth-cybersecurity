@@ -258,3 +258,16 @@
 .uteh-admin-dark main .bg-red-50 {
   background-color: rgba(215, 25, 32, 0.18) !important;
 }
+
+/* Keep every Admin table cleanly readable (no skinny squeezed columns) on mobile */
+@media (max-width: 767px) {
+  .uteh-admin-root main table {
+    min-width: 660px;
+  }
+  .uteh-admin-root main table th {
+    white-space: nowrap;
+  }
+  .uteh-admin-root main table td {
+    vertical-align: top;
+  }
+}

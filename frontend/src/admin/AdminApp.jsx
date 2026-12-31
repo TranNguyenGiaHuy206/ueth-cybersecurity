@@ -680,7 +680,7 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
 
   return (
     <div
-      className={`flex min-h-screen flex-col lg:flex-row ${
+      className={`uteh-admin-root flex min-h-screen flex-col lg:flex-row ${
         darkMode ? 'uteh-admin-dark bg-[#0B0D14] text-zinc-100' : 'bg-uteh-lightGray text-uteh-dark'
       }`}
     >
@@ -1615,7 +1615,61 @@ export default function AdminApp({ onBackHome, onAdminAuthenticated, onAdminLogo
               </form>
             )}
 
-            <div className="overflow-x-auto rounded-2xl border border-uteh-border bg-white">
+            {/* Mobile card layout (zero horizontal scrolling) */}
+            <div className="flex flex-col gap-3 md:hidden">
+              {resources.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex flex-col gap-2.5 rounded-2xl border border-uteh-border bg-white p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-uteh-red">
+                      {categoryLabels[r.category] || r.category}
+                    </span>
+                    <div className="flex items-center gap-2 text-[11px] text-uteh-muted">
+                      {r.is_featured && (
+                        <span className="font-bold text-amber-600">★ Nổi bật</span>
+                      )}
+                      <span>{r.published_at || '—'}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-bold leading-snug text-uteh-dark">
+                      {r.title_vi}
+                    </div>
+                    {r.title_en && (
+                      <div className="mt-0.5 line-clamp-2 text-xs text-uteh-muted">
+                        {r.title_en}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2.5 border-t border-uteh-border pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResourceForm(r);
+                        setShowResourceForm(true);
+                      }}
+                      className="rounded-lg border border-uteh-border px-3.5 py-1.5 text-xs font-bold text-uteh-dark hover:border-uteh-red hover:text-uteh-red"
+                    >
+                      Sửa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteResource(r)}
+                      className="rounded-lg bg-red-50 px-3.5 py-1.5 text-xs font-bold text-uteh-red hover:bg-red-100"
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto rounded-2xl border border-uteh-border bg-white md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="border-b border-uteh-border bg-uteh-lightGray text-xs uppercase text-uteh-muted">
                   <tr>
